@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administration | Alumni Network</title>
+</head>
+<body>
+<header>
+    <h1>Alumni Network Administration</h1>
+    <p th:text="|Signed in as ${adminName}|">Signed in</p>
+    <form th:action="@{/admin/logout}" method="post">
+        <button type="submit">Log out</button>
+    </form>
+</header>
+<main>
+    <nav aria-label="Administrator navigation">
+        <a th:href="@{/admin/dashboard}">Dashboard</a>
+        <a th:href="@{/admin/branches}">Branches</a>
+        <a th:href="@{/admin/passout-years}">Pass-out years</a>
+        <a th:href="@{/moderation/document-requests}">Document requests</a>
+        <a th:href="@{/moderation/user-requests}">User requests</a>
+        <a th:href="@{/moderation/moderator-requests}">Moderator requests</a>
+        <a th:href="@{/moderation/reported-users}">Reported users</a>
+    </nav>
+    <h2>Dashboard</h2>
+    <p>Choose an administration workflow from the navigation.</p>
+</main>
+</body>
+</html>

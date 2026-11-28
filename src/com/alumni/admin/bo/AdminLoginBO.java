@@ -4,7 +4,9 @@ import java.sql.SQLException;
 
 import com.alumni.admin.beans.AdminLoginBEAN;
 import com.alumni.admin.dao.AdminLoginDAO;
+import org.springframework.stereotype.Service;
 
+@Service
 public class AdminLoginBO {
 
 	public AdminLoginBEAN login(String uname, String pwd) throws SQLException {

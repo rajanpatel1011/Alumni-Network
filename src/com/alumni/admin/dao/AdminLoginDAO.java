@@ -6,7 +6,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import com.alumni.admin.beans.AdminLoginBEAN;
-import com.alumni.beans.LoginBEAN;
 import com.alumni.dao.ConnectionDAO;
 
 public class AdminLoginDAO {
@@ -36,13 +35,10 @@ public class AdminLoginDAO {
 			
 		} 
 		catch(Exception e){
-			System.out.println("Connection "+ e);
+			throw new SQLException("Administrator login is temporarily unavailable.", e);
 		}finally {
 			ConnectionDAO.closeConnection(con);
 		}
-		return bean;
-		
-		
 	}
 
 }
