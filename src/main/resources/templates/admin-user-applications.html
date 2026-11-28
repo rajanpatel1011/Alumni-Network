@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>User applications</title></head>
+<body>
+<header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
+<main>
+    <h2>User applications</h2>
+    <p th:if="${applications.isEmpty()}">No user applications.</p>
+    <table th:if="${!applications.isEmpty()}">
+        <thead><tr><th>Name</th><th>Enrollment</th><th>Subject</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        <tr th:each="item : ${applications}">
+            <td th:text="${item.senderName}">Name</td>
+            <td th:text="${item.enrollNo}">Enrollment</td>
+            <td th:text="${item.subject}">Subject</td>
+            <td th:text="${item.data}">Message</td>
+            <td th:text="${item.status == 1 ? 'Pending' : 'Ready'}">Pending</td>
+            <td>
+                <form th:action="@{/admin/user-applications/{id}/status(id=${item.doc_Id})}" method="post">
+                    <input type="hidden" name="status" th:value="${item.status == 1 ? 'ready' : 'pending'}">
+                    <button type="submit" th:text="${item.status == 1 ? 'Mark ready' : 'Mark pending'}">Update</button>
+                </form>
+                <form th:action="@{/admin/user-applications/{id}/delete(id=${item.doc_Id})}" method="post">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

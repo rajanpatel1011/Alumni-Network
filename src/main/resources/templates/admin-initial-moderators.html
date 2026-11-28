@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Initial moderator queue</title></head>
+<body>
+<header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
+<main>
+    <h2>Initial moderator queue</h2>
+    <p th:if="${candidates.isEmpty()}">No initial moderator candidates.</p>
+    <table th:if="${!candidates.isEmpty()}">
+        <thead><tr><th>Name</th><th>Branch</th><th>Pass-out year</th><th>Action</th></tr></thead>
+        <tbody>
+        <tr th:each="candidate : ${candidates}">
+            <td th:text="|${candidate.f_name} ${candidate.l_name}|">Name</td>
+            <td th:text="${candidate.branch_name}">Branch</td>
+            <td th:text="${candidate.year}">Year</td>
+            <td>
+                <form th:action="@{/admin/initial-moderators/{id}(id=${candidate.m_Id})}" method="post">
+                    <button type="submit">Promote to moderator</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

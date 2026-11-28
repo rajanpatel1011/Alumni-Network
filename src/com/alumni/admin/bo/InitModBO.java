@@ -5,7 +5,9 @@ import java.util.List;
 
 import com.alumni.admin.beans.InitModBEAN;
 import com.alumni.admin.dao.InitModDAO;
+import org.springframework.stereotype.Service;
 
+@Service
 public class InitModBO {
 
 	public List<InitModBEAN> getIntUserList() throws SQLException {

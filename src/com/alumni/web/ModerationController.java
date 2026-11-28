@@ -61,8 +61,7 @@ public class ModerationController {
         }
     }
 
-    @PostMapping({"/moderation/document-requests/{requestId}/delete",
-            "/DeleteUserAppSERVLET"})
+    @PostMapping("/moderation/document-requests/{requestId}/delete")
     public String deleteDocumentRequest(@SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user,
                                         @RequestParam(name = "requestId", required = false) Integer requestId,
                                         @RequestParam(name = "result", required = false) Integer legacyRequestId,
@@ -85,8 +84,7 @@ public class ModerationController {
         return "redirect:/moderation/document-requests";
     }
 
-    @PostMapping({"/moderation/document-requests/{requestId}/status",
-            "/UpdateUserAppSERVLET"})
+    @PostMapping("/moderation/document-requests/{requestId}/status")
     public String updateDocumentRequestStatus(
             @SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user,
             @RequestParam(name = "requestId", required = false) Integer requestId,

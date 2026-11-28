@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Add initial user</title></head>
+<body>
+<header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
+<main>
+    <h2>Add initial user</h2>
+    <form th:action="@{/admin/initial-users}" method="post">
+        <label>User ID <input name="uid" maxlength="50" required></label>
+        <label>Password <input name="pwd" type="password" maxlength="50" required></label>
+        <label>Confirm password <input name="cpwd" type="password" maxlength="50" required></label>
+        <label>First name <input name="fname" maxlength="50" required></label>
+        <label>Last name <input name="lname" maxlength="50" required></label>
+        <label>Gender <input name="gender" maxlength="20" required></label>
+        <label>Date of birth <input name="dob" type="date" required></label>
+        <label>Email <input name="email" type="email" maxlength="50" required></label>
+        <label>Enrollment <input name="enrno" maxlength="50" required></label>
+        <label>Branch
+            <select name="branch" required>
+                <option value="">Select branch</option>
+                <option th:each="branch : ${branches}"
+                        th:value="${branch.branchId}"
+                        th:text="${branch.branch}">Branch</option>
+            </select>
+        </label>
+        <label>Pass-out year
+            <select name="inputPassyr" required>
+                <option value="">Select year</option>
+                <option th:each="year : ${years}"
+                        th:value="${year.passOutYearId}"
+                        th:text="${year.passOutYear}">Year</option>
+            </select>
+        </label>
+        <button type="submit">Create user</button>
+    </form>
+</main>
+</body>
+</html>

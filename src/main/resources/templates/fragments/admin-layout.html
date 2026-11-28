@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="adminHeader">
+    <h1>Alumni Network Administration</h1>
+    <nav aria-label="Administrator navigation">
+        <a th:href="@{/admin/dashboard}">Dashboard</a>
+        <a th:href="@{/admin/user-applications}">User applications</a>
+        <a th:href="@{/admin/initial-users}">Initial users</a>
+        <a th:href="@{/admin/initial-moderators}">Initial moderators</a>
+        <a th:href="@{/admin/branches}">Branches</a>
+        <a th:href="@{/admin/passout-years}">Pass-out years</a>
+    </nav>
+    <form th:action="@{/admin/logout}" method="post">
+        <button type="submit">Log out</button>
+    </form>
+</header>
+</body>
+</html>
