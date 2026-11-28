@@ -5,7 +5,7 @@
 This specification is the source of truth for tracking the application's migration from Java Servlets and JSP to Spring Boot 4 and Thymeleaf. Update its checkboxes and inventory whenever migration work is completed, deferred, or found to be unnecessary.
 
 - **Overall status:** In progress
-- **Current phase:** Phase 3 — moderator and administration workflows
+- **Current phase:** Phase 4 — cutover and legacy retirement
 - **Production database migration:** Explicitly deferred to a later project phase; a local-only compatibility patch supplies registration verification columns missing from the historical restore dump.
 - **Legacy system baseline:** 63 annotated servlet endpoints and 46 JSP pages under `WebContent`
 
@@ -115,17 +115,37 @@ The initial Spring Boot foundation and public/authentication work is the first r
 - [x] Migrate news and event creation, display, deletion, and visibility controls with admin-only MVC routes, Thymeleaf views, event poster storage, and legacy route compatibility.
 - [x] Migrate help/support display, deletion, and replies with administrator authorization and configurable Spring Mail delivery.
 - [x] Apply and test authorization rules for every migrated privileged action, including admin-only operations and moderator queues/mutations; verify unauthenticated and non-moderator requests are rejected before business services run.
-- [ ] Replace admin JSP header/sidebar includes with Thymeleaf fragments.
+- [x] Replace admin JSP header/sidebar includes with shared Thymeleaf header and sidebar fragments across all migrated admin pages.
 
 ### Phase 4 — Cutover and legacy retirement
 
-- [ ] Verify every route and rendered page in the route/view inventories below has a migrated implementation or an explicitly approved removal.
-- [ ] Verify old URLs either resolve to a compatible Spring route or have an intentional redirect/retirement decision.
-- [ ] Run automated tests and manual end-to-end checks for member, moderator, and admin roles.
-- [ ] Verify uploads, image/static paths, sessions, error handling, and deployment configuration.
+- [x] Inventory all 46 JSPs and 63 servlet mappings; migrated pages use Spring/Thymeleaf, JSP-only fragments and demo pages are retired, and the legacy no-op `/UserAppDeleteSERVLET` is explicitly retired.
+- [x] Add compatibility mappings for migrated JSP entry points and servlet aliases; the legacy signup alias continues through email verification, and the legacy permission dropdown requires an authenticated member.
+- [x] Run the complete automated test suite; verify the executable JAR excludes JSPs, `WEB-INF`, and legacy servlet classes, and smoke-test public routes/static content.
+- [x] Manually verify packaged-app authentication, representative member/moderator/admin pages, role denials, and logout against the isolated deployment-like environment; record stateful checks below.
+- [ ] Manually verify remaining profile job-block, user-registration/moderator-voting, and support-email workflows.
+- [x] Verify local profile/gallery/event image uploads and image serving, plus session invalidation, against the isolated environment.
+- [ ] Re-run packaged-app gallery deletion checks after the managed-media cleanup change; verify production-mounted storage, external mail delivery, and deployment configuration.
 - [ ] Remove JSPs, servlet classes, `web.xml`, servlet/JSP/Tomcat legacy dependencies, and webapp-runner only after their replacements are verified.
 - [ ] Update deployment and developer documentation for the completed cutover.
 - [ ] Record the post-cutover database migration as a separate follow-up specification.
+
+### Deployment-like manual E2E report (2026-11-28)
+
+Checks used the executable JAR at `http://127.0.0.1:18080` with temporary member, moderator, and admin accounts against the disposable local database `alumni_e2e_20261128`, created from the historical SQL fixture. The configured remote database was not used. Fixture-only schema compatibility repairs (including `pinned_forum`, `comment.rate`, `album.delete_flag`, and `ratecmt`) were confined to that disposable database and are not production schema changes. Uploads were isolated under `/tmp/alumni-e2e/`.
+
+| Role | Verified manually |
+|---|---|
+| Member | Login, profile, directory, forum, messages, gallery, and document-request pages rendered. Forum creation, favorite/unfavorite, comment, like, and deletion worked. A profile photo uploaded, displayed, and served successfully; its original database value was restored and the test file removed. Gallery album/photo upload, viewer rendering, and image serving returned `200 image/png`. Document-request submission worked. Member requests to moderator routes were denied with `403`. |
+| Moderator | Login, inbox, and all four moderation queues rendered. Document-request ready/pending transitions, warning, and deletion worked. Moderator access to admin pages was denied with `401` because admin uses a separate session. A new member report targeting moderator member ID `5` appeared in the reported-user queue, and the saved warning appeared there afterward; the HTTP flow returned `302`, `200`, `302`, and `200`. The temporary report/warning data remains confined to the disposable database. |
+| Admin | Login, dashboard, and all eight migrated admin pages rendered. Branch/pass-out-year create and delete worked. News and event create/list/visibility/delete workflows worked; event image serving succeeded and the event poster was removed on deletion. |
+| Sessions and packaging | Logout invalidated the session. The packaged application was rebuilt and started with explicit isolated-database settings; it did not use the repository's configured remote database. |
+
+The manual run exposed three application defects that were fixed: admin news/event archive mappings also matched POST create requests (now GET-only, with route regression tests); document-request ready/pending labels were reversed (corrected and covered by tests); and reports were inserted with a null queue flag (new reports now explicitly use `ban=0`, verified by the member-to-moderator report flow above). `mvn -q clean verify` passed after these fixes.
+
+Gallery deletion initially removed database rows but left the uploaded media files. The exact test files were removed manually. A managed-path cleanup change and gallery regression/unit tests have since been added; `GalleryFlowTests` passed, but the packaged-app deletion workflow has not yet been rerun with that change. Stateful profile job-block edits, user-registration and moderator-voting decisions, support email delivery, external mail, and production-mounted storage/deployment configuration were not covered by this manual run. These gaps remain open above.
+
+The JSP inventory dispositions are: migrated member/admin pages resolve to their Spring MVC/Thymeleaf replacements; `header.jsp`, `footer.jsp`, `admin/header.jsp`, and `admin/sidebar.jsp` are include-only fragments replaced by Thymeleaf fragments; `MsgDemo.jsp`, `demoSVN.jsp`, `studenttest.jsp`, `Noscript.jsp`, and the nonfunctional placeholder contact page redirect to the modern application; `tmpFAQ.jsp` redirects to the retained static FAQ. Legacy Java sources and `web.xml` remain in the repository until cutover validation is complete. `UserAppDeleteSERVLET` was a no-op with no current caller and is intentionally not exposed as a delete action.
 
 ## Source inventory
 
@@ -271,3 +291,7 @@ The entries below are legacy `@WebServlet` mappings, grouped by source package. 
 | 2026-11-28 | Migrated admin user-application status/deletion, initial-user creation, and initial-moderator promotion queues with session authorization and legacy aliases. |
 | 2026-11-28 | Migrated admin news and event listing, creation, deletion, and visibility controls with protected legacy-compatible MVC routes, safe poster storage, and a local restore patch for the historical event schema. |
 | 2026-11-28 | Migrated help/support queue display, deletion, and email replies with admin-only legacy-compatible routes; replies use the request email from storage and are only removed after successful delivery. |
+| 2026-11-28 | Replaced duplicated admin header/navigation markup with shared Thymeleaf header and sidebar fragments across the migrated admin pages. |
+| 2026-11-28 | Started Phase 4: audited legacy JSP/servlet inventories, restored Spring compatibility for the previously unmapped signup and forum-permission endpoints, added JSP redirects/aliases, and expanded route/authorization coverage. Legacy source retirement and production deployment checks remain pending. |
+| 2026-11-28 | Verified the Phase 4 changes with `mvn -q verify` (117 tests, no failures), confirmed legacy JSPs/servlet classes/`WEB-INF` are absent from the executable JAR, and smoke-tested public routes and retained static FAQ content. |
+| 2026-11-28 | Recorded deployment-like member/moderator/admin E2E results against an isolated fixture database, including forum, messaging, requests, gallery/profile media, admin academic/content workflows, role denials, sessions, and a report-to-warning flow. Production integrations and a packaged-app retest of gallery file cleanup remain open. |

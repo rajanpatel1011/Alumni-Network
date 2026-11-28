@@ -8,6 +8,10 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class DeletePicBO {
+	public String ownedPhotoPath(int photoId, int memberId) throws SQLException {
+		return new DeletePicDAO().ownedPhotoPath(photoId, memberId);
+	}
+
 	public int deleteOwnedPhoto(int photoId, int memberId) throws SQLException {
 		return new DeletePicDAO().deleteOwnedPhoto(photoId, memberId);
 	}

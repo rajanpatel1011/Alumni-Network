@@ -3,6 +3,7 @@
 <head><meta charset="UTF-8"><title>Initial moderator queue</title></head>
 <body>
 <header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
+<aside th:replace="~{fragments/admin-layout :: adminSidebar}"></aside>
 <main>
     <h2>Initial moderator queue</h2>
     <p th:if="${candidates.isEmpty()}">No initial moderator candidates.</p>

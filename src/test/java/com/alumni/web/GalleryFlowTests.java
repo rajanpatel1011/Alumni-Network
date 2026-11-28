@@ -114,10 +114,17 @@ class GalleryFlowTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("gallery-album"))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Campus")));
+        mockMvc.perform(get("/ImageViewer.jsp")
+                .param("A_id", "12")
+                .session(session(authenticatedMember(7))))
+                .andExpect(status().isOk())
+                .andExpect(view().name("gallery-album"));
     }
 
     @Test
     void albumDeletionIsOwnerScoped() throws Exception {
+        when(deleteAlbumBO.ownedAlbumMediaPaths(12, 7))
+                .thenReturn(List.of("/uploads/gallery/7-album.png", "/uploads/gallery/7-photo.png"));
         when(deleteAlbumBO.deleteOwnedAlbum(12, 7)).thenReturn(1);
 
         mockMvc.perform(post("/DeleteAlbumSERVLET")
@@ -126,11 +133,15 @@ class GalleryFlowTests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/gallery"));
 
+        verify(deleteAlbumBO).ownedAlbumMediaPaths(12, 7);
         verify(deleteAlbumBO).deleteOwnedAlbum(12, 7);
+        verify(mediaStorage).deleteIfManaged("/uploads/gallery/7-album.png");
+        verify(mediaStorage).deleteIfManaged("/uploads/gallery/7-photo.png");
     }
 
     @Test
     void photoDeletionIsOwnerScoped() throws Exception {
+        when(deletePicBO.ownedPhotoPath(21, 7)).thenReturn("/uploads/gallery/7-photo.png");
         when(deletePicBO.deleteOwnedPhoto(21, 7)).thenReturn(1);
 
         mockMvc.perform(post("/DeletePicServlet")
@@ -140,7 +151,9 @@ class GalleryFlowTests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/gallery/albums/12"));
 
+        verify(deletePicBO).ownedPhotoPath(21, 7);
         verify(deletePicBO).deleteOwnedPhoto(21, 7);
+        verify(mediaStorage).deleteIfManaged("/uploads/gallery/7-photo.png");
     }
 
     private LoginBEAN authenticatedMember(int memberId) {

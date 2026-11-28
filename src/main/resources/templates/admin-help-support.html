@@ -7,6 +7,7 @@
 </head>
 <body>
 <header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
+<aside th:replace="~{fragments/admin-layout :: adminSidebar}"></aside>
 <main>
     <h2>Help/support requests</h2>
     <p th:if="${param.notice != null}" th:text="|Request ${param.notice[0]}|">Request updated</p>

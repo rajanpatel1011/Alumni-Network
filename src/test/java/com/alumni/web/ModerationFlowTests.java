@@ -62,13 +62,19 @@ class ModerationFlowTests {
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/moderation/user-requests"))
                 .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/UserRequest.jsp"))
+                .andExpect(status().isUnauthorized());
         mockMvc.perform(post("/moderation/user-requests/15").param("decision", "reject"))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/moderation/moderator-requests"))
                 .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/ModeratorRequest.jsp"))
+                .andExpect(status().isUnauthorized());
         mockMvc.perform(post("/moderation/moderator-requests/22").param("decision", "reject"))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/moderation/reported-users"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/ReportedUser.jsp"))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(post("/moderation/reported-users/9/warning")
                         .param("warning", "Not authorized"))
@@ -121,6 +127,34 @@ class ModerationFlowTests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/moderation/document-requests"));
         verify(documentRequestBO).deleteApp(12);
+    }
+
+    @Test
+    void moderatorCanMarkDocumentRequestReady() throws Exception {
+        when(documentRequestBO.getStatus(12)).thenReturn(1);
+
+        mockMvc.perform(post("/moderation/document-requests/12/status")
+                .session(session(member(7, 1)))
+                .param("status", "ready"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/moderation/document-requests"));
+
+        verify(documentRequestBO).updateAppStatus(org.mockito.ArgumentMatchers.argThat(request ->
+                request.getDoc_Id() == 12 && request.getStatus() == 1));
+    }
+
+    @Test
+    void moderatorCanMarkReadyDocumentRequestPending() throws Exception {
+        when(documentRequestBO.getStatus(12)).thenReturn(0);
+
+        mockMvc.perform(post("/moderation/document-requests/12/status")
+                .session(session(member(7, 1)))
+                .param("status", "pending"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/moderation/document-requests"));
+
+        verify(documentRequestBO).updateAppStatus(org.mockito.ArgumentMatchers.argThat(request ->
+                request.getDoc_Id() == 12 && request.getStatus() == 0));
     }
 
     @Test

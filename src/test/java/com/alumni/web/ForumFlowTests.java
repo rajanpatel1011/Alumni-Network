@@ -2,6 +2,7 @@ package com.alumni.web;
 
 import com.alumni.beans.ForumBean;
 import com.alumni.beans.LoginBEAN;
+import com.alumni.beans.PermisionDrpBEAN;
 import com.alumni.bo.CommentBO;
 import com.alumni.bo.ForumBO;
 import com.alumni.bo.PermisionDrpBO;
@@ -61,6 +62,24 @@ class ForumFlowTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("forum"))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Alumni meetup")));
+        mockMvc.perform(get("/forum.jsp").session(session(user)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("forum"));
+    }
+
+    @Test
+    void legacyPermissionDropdownRequiresLoginAndEscapesPermissionNames() throws Exception {
+        mockMvc.perform(post("/PermisionDrpSERVLET"))
+                .andExpect(status().isUnauthorized());
+
+        PermisionDrpBEAN permission = new PermisionDrpBEAN();
+        permission.setPerm_Id(1);
+        permission.setPerm_Name("<public>");
+        when(permissionBO.perm()).thenReturn(List.of(permission));
+
+        mockMvc.perform(post("/PermisionDrpSERVLET").session(session(authenticatedMember(7))))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("&lt;PUBLIC&gt;")));
     }
 
     @Test

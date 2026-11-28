@@ -69,6 +69,9 @@ class ProfileFlowTests {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Shah")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("href=\"/profile/edit\">Edit profile"))));
+        mockMvc.perform(get("/student.jsp").param("id", "9").session(session(user)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("profile"));
     }
 
     @Test

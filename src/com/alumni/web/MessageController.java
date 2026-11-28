@@ -32,7 +32,7 @@ public class MessageController {
         this.searchMembersBO = searchMembersBO;
     }
 
-    @GetMapping({"/messages", "/MsgSERVLET"})
+    @GetMapping({"/messages", "/MsgSERVLET", "/Message.jsp"})
     public String messages(@SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user,
                            Model model,
                            HttpServletResponse response) {

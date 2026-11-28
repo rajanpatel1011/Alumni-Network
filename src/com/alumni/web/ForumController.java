@@ -10,13 +10,17 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.util.HtmlUtils;
 
 import java.sql.SQLException;
 import java.text.ParseException;
@@ -36,7 +40,7 @@ public class ForumController {
         this.permissionBO = permissionBO;
     }
 
-    @GetMapping({"/forum", "/ForumSERVLET"})
+    @GetMapping({"/forum", "/ForumSERVLET", "/forum.jsp"})
     public String listForums(@SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user,
                              Model model,
                              HttpServletResponse response) {
@@ -56,6 +60,26 @@ public class ForumController {
             logger.error("Forum list could not be loaded for member {}", user.getM_id(), exception);
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                     "The forum is temporarily unavailable.", exception);
+        }
+    }
+
+    @PostMapping(value = "/PermisionDrpSERVLET", produces = MediaType.TEXT_HTML_VALUE)
+    @ResponseBody
+    public ResponseEntity<String> legacyPermissionOptions(
+            @SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user) {
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("");
+        }
+        try {
+            String options = permissionBO.perm().stream()
+                    .map(permission -> "<option value=\"" + permission.getPerm_Id() + "\">"
+                            + HtmlUtils.htmlEscape(permission.getPerm_Name().toUpperCase()) + "</option>")
+                    .reduce("", String::concat);
+            return ResponseEntity.ok(options);
+        } catch (ClassNotFoundException | SQLException exception) {
+            logger.error("Forum permission options could not be loaded for member {}", user.getM_id(), exception);
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body("Forum permissions are temporarily unavailable.");
         }
     }
 

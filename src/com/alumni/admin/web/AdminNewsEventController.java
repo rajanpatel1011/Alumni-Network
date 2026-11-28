@@ -17,8 +17,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.multipart.MultipartFile;
@@ -46,8 +44,8 @@ public class AdminNewsEventController {
         this.eventMediaStorage = eventMediaStorage;
     }
 
-    @RequestMapping(path = {"/admin/news", "/NewsDisplaySERVLET"},
-            method = {RequestMethod.GET, RequestMethod.POST})
+    @GetMapping({"/admin/news", "/NewsDisplaySERVLET", "/admin/news.jsp",
+            "/admin/newsdisplayservlet.jsp"})
     public String news(@SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
                        Model model,
                        HttpServletResponse response) {
@@ -63,7 +61,7 @@ public class AdminNewsEventController {
         }
     }
 
-    @GetMapping({"/admin/news/new", "/NewsCreateSERVLET"})
+    @GetMapping({"/admin/news/new", "/NewsCreateSERVLET", "/admin/createNews.jsp"})
     public String newsForm(@SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
                            HttpServletResponse response) {
         requireAdmin(admin);
@@ -141,8 +139,8 @@ public class AdminNewsEventController {
         return "redirect:/admin/news?notice=updated";
     }
 
-    @RequestMapping(path = {"/admin/events", "/EventDisplaySERVLET"},
-            method = {RequestMethod.GET, RequestMethod.POST})
+    @GetMapping({"/admin/events", "/EventDisplaySERVLET", "/admin/events.jsp",
+            "/admin/eventdisplayservlet.jsp"})
     public String events(@SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
                          Model model,
                          HttpServletResponse response) {
@@ -159,7 +157,7 @@ public class AdminNewsEventController {
         }
     }
 
-    @GetMapping({"/admin/events/new", "/EventCreateSERVLET"})
+    @GetMapping({"/admin/events/new", "/EventCreateSERVLET", "/admin/createEvents.jsp"})
     public String eventForm(@SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
                             HttpServletResponse response) {
         requireAdmin(admin);

@@ -103,9 +103,9 @@ public class ModerationController {
             int current = documentRequestBO.getStatus(id);
             if (status != null) {
                 if ("ready".equalsIgnoreCase(status)) {
-                    current = 0;
-                } else if ("pending".equalsIgnoreCase(status)) {
                     current = 1;
+                } else if ("pending".equalsIgnoreCase(status)) {
+                    current = 0;
                 } else {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                             "Document request status is invalid.");
@@ -123,7 +123,7 @@ public class ModerationController {
         return "redirect:/moderation/document-requests";
     }
 
-    @GetMapping({"/moderation/user-requests", "/UserReqDisplaySERVLET"})
+    @GetMapping({"/moderation/user-requests", "/UserReqDisplaySERVLET", "/UserRequest.jsp"})
     public String userRequests(@SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user,
                                Model model,
                                HttpServletResponse response) {
@@ -177,7 +177,7 @@ public class ModerationController {
         return "redirect:/moderation/user-requests";
     }
 
-    @GetMapping({"/moderation/moderator-requests", "/ModeratorReqDisplaySERVLET"})
+    @GetMapping({"/moderation/moderator-requests", "/ModeratorReqDisplaySERVLET", "/ModeratorRequest.jsp"})
     public String moderatorRequests(@SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user,
                                     Model model,
                                     HttpServletResponse response) {
@@ -253,7 +253,7 @@ public class ModerationController {
         return "redirect:/moderation/moderator-requests";
     }
 
-    @GetMapping({"/moderation/reported-users", "/ReportedUserViewSERVLET"})
+    @GetMapping({"/moderation/reported-users", "/ReportedUserViewSERVLET", "/ReportedUser.jsp"})
     public String reportedUsers(@SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user,
                                 Model model,
                                 HttpServletResponse response) {

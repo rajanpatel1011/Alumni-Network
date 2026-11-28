@@ -3,6 +3,12 @@
 <body>
 <header th:fragment="adminHeader">
     <h1>Alumni Network Administration</h1>
+    <p th:if="${adminName != null}" th:text="|Signed in as ${adminName}|">Signed in</p>
+    <form th:action="@{/admin/logout}" method="post">
+        <button type="submit">Log out</button>
+    </form>
+</header>
+<aside th:fragment="adminSidebar">
     <nav aria-label="Administrator navigation">
         <a th:href="@{/admin/dashboard}">Dashboard</a>
         <a th:href="@{/admin/user-applications}">User applications</a>
@@ -14,9 +20,6 @@
         <a th:href="@{/admin/events}">Events</a>
         <a th:href="@{/admin/help-support}">Help/support</a>
     </nav>
-    <form th:action="@{/admin/logout}" method="post">
-        <button type="submit">Log out</button>
-    </form>
-</header>
+</aside>
 </body>
 </html>

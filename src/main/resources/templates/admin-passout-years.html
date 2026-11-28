@@ -6,17 +6,8 @@
     <title>Manage pass-out years | Alumni Network</title>
 </head>
 <body>
-<header>
-    <h1>Alumni Network Administration</h1>
-    <nav aria-label="Administrator navigation">
-        <a th:href="@{/admin/dashboard}">Dashboard</a>
-        <a th:href="@{/admin/branches}">Branches</a>
-        <a th:href="@{/admin/passout-years}">Pass-out years</a>
-    </nav>
-    <form th:action="@{/admin/logout}" method="post">
-        <button type="submit">Log out</button>
-    </form>
-</header>
+<header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
+<aside th:replace="~{fragments/admin-layout :: adminSidebar}"></aside>
 <main>
     <h2>Pass-out years</h2>
     <form th:action="@{/admin/passout-years}" method="post">

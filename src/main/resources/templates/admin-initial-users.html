@@ -3,6 +3,7 @@
 <head><meta charset="UTF-8"><title>Add initial user</title></head>
 <body>
 <header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
+<aside th:replace="~{fragments/admin-layout :: adminSidebar}"></aside>
 <main>
     <h2>Add initial user</h2>
     <form th:action="@{/admin/initial-users}" method="post">

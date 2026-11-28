@@ -50,7 +50,13 @@ class AdminNewsEventFlowTests {
     @Test
     void unauthenticatedNewsAndEventArchivesAreUnauthorized() throws Exception {
         mockMvc.perform(get("/admin/news")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/admin/news.jsp")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/admin/newsdisplayservlet.jsp")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/admin/events")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/admin/events.jsp")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/admin/eventdisplayservlet.jsp")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/admin/createNews.jsp")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/admin/createEvents.jsp")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/NewsCreateSERVLET")).andExpect(status().isUnauthorized());
         mockMvc.perform(post("/NewsCreateSERVLET")
                         .param("title", "News").param("discription", "Description").param("status", "0"))
@@ -129,10 +135,21 @@ class AdminNewsEventFlowTests {
                         .param("status", "1"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/news?notice=created"));
+        mockMvc.perform(post("/admin/news")
+                        .session(session(admin()))
+                        .param("title", "Modern alumni update")
+                        .param("description", "A modern community update")
+                        .param("status", "1"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/news?notice=created"));
 
         verify(newsBO).createNews(org.mockito.ArgumentMatchers.argThat(item ->
                 "Alumni update".equals(item.getTitle())
                         && "A community update".equals(item.getDescription())
+                        && item.getHideStatus() == 1));
+        verify(newsBO).createNews(org.mockito.ArgumentMatchers.argThat(item ->
+                "Modern alumni update".equals(item.getTitle())
+                        && "A modern community update".equals(item.getDescription())
                         && item.getHideStatus() == 1));
     }
 
@@ -177,6 +194,18 @@ class AdminNewsEventFlowTests {
                 "Annual gathering".equals(item.getTitle())
                         && "Meet fellow alumni".equals(item.getDescription())
                         && "/uploads/events/e-test.png".equals(item.getEvent_pic())
+                        && item.getOrgdate() != null));
+        mockMvc.perform(multipart("/admin/events")
+                        .file(new MockMultipartFile("image", "poster.png", "image/png", new byte[]{1}))
+                        .session(session(admin()))
+                        .param("title", "Modern annual gathering")
+                        .param("organizedDate", "2026-07-14")
+                        .param("description", "Modern event workflow"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/events?notice=created"));
+        verify(eventBO).CreateEvent(org.mockito.ArgumentMatchers.argThat(item ->
+                "Modern annual gathering".equals(item.getTitle())
+                        && "Modern event workflow".equals(item.getDescription())
                         && item.getOrgdate() != null));
     }
 

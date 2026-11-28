@@ -84,7 +84,12 @@ class AdminAuthenticationFlowTests {
 
         mockMvc.perform(get("/admin/dashboard").session(session))
                 .andExpect(status().isOk())
-                .andExpect(view().name("admin-dashboard"));
+                .andExpect(view().name("admin-dashboard"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Signed in as admin")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("User applications")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/help-support")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/logout")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Moderator workflows")));
     }
 
     @Test

@@ -57,6 +57,24 @@ public class GalleryMediaStorage {
         }
     }
 
+    public boolean deleteIfManaged(String publicPath) throws IOException {
+        String prefix = "/uploads/gallery/";
+        if (publicPath == null || !publicPath.startsWith(prefix)) {
+            return false;
+        }
+
+        String fileName = publicPath.substring(prefix.length());
+        if (fileName.isBlank() || fileName.contains("/") || fileName.contains("\\")) {
+            throw new IOException("Invalid gallery media path.");
+        }
+
+        Path file = uploadDirectory.resolve(fileName).normalize();
+        if (!file.getParent().equals(uploadDirectory)) {
+            throw new IOException("Invalid gallery media path.");
+        }
+        return Files.deleteIfExists(file);
+    }
+
     public record StoredGalleryMedia(String publicPath, Path file) {
     }
 }

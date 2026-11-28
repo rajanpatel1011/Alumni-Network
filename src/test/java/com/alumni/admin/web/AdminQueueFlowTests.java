@@ -73,6 +73,8 @@ class AdminQueueFlowTests {
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(post("/DeleteUserAppSERVLET").param("result", "12"))
                 .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/UserAppDeleteSERVLET"))
+                .andExpect(status().isNotFound());
         mockMvc.perform(get("/admin/initial-users"))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(post("/InitUserSERVLET")
@@ -82,6 +84,8 @@ class AdminQueueFlowTests {
                         .param("branch", "3").param("inputPassyr", "15").param("enrno", "ENR-1"))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/admin/initial-moderators"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/admin/initMod.jsp"))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(post("/BecomemInitModSERVLET").param("flag", "9"))
                 .andExpect(status().isUnauthorized());

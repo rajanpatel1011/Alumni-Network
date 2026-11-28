@@ -33,7 +33,7 @@ public class AcademicOptionsController {
         this.passoutYearBO = passoutYearBO;
     }
 
-    @GetMapping({"/admin/branches", "/BranchDisplaySERVLET"})
+    @GetMapping({"/admin/branches", "/BranchDisplaySERVLET", "/admin/branch.jsp"})
     public String branches(
             @SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
             Model model,
@@ -104,7 +104,7 @@ public class AcademicOptionsController {
         return "redirect:/admin/branches?notice=deleted";
     }
 
-    @GetMapping({"/admin/passout-years", "/PassoutYearDisplaySERVLET"})
+    @GetMapping({"/admin/passout-years", "/PassoutYearDisplaySERVLET", "/admin/passoutYear.jsp"})
     public String passoutYears(
             @SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
             Model model,

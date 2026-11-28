@@ -32,7 +32,8 @@ public class AdminHelpSupportController {
         this.helpAndSupportBO = helpAndSupportBO;
     }
 
-    @RequestMapping(path = {"/admin/help-support", "/HelpandSupportDisplaySERVELT"},
+    @RequestMapping(path = {"/admin/help-support", "/HelpandSupportDisplaySERVELT",
+            "/admin/helpSupp.jsp", "/admin/HelpandSupportDisplaySERVELT.jsp"},
             method = {RequestMethod.GET, RequestMethod.POST})
     public String requests(@SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
                            Model model,

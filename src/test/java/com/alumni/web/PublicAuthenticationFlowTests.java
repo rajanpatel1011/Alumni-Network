@@ -51,17 +51,57 @@ class PublicAuthenticationFlowTests {
 					.andExpect(status().isOk())
 					.andExpect(view().name("home"))
 					.andExpect(content().string(org.hamcrest.Matchers.containsString("Alumni Network")));
+			mockMvc.perform(get("/index.jsp"))
+					.andExpect(status().isOk())
+					.andExpect(view().name("home"));
 
 			mockMvc.perform(get("/login"))
 					.andExpect(status().isOk())
 					.andExpect(view().name("login"))
 					.andExpect(content().string(org.hamcrest.Matchers.containsString("Log in")));
+			mockMvc.perform(get("/login.jsp"))
+					.andExpect(status().isOk())
+					.andExpect(view().name("login"));
 
 			mockMvc.perform(get("/signup"))
 					.andExpect(status().isOk())
 					.andExpect(view().name("signup"))
 					.andExpect(content().string(org.hamcrest.Matchers.containsString("Join the Alumni Network")));
+			mockMvc.perform(get("/signup.jsp"))
+					.andExpect(status().isOk())
+					.andExpect(view().name("signup"));
 		}
+	}
+
+	@Test
+	void memberDashboardShellUrlsRedirectToTheModernHome() throws Exception {
+		mockMvc.perform(get("/member.jsp"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/"));
+		mockMvc.perform(get("/moderator.jsp"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/"));
+		mockMvc.perform(get("/redirectCommentPage.jsp"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/forum"));
+		mockMvc.perform(get("/contectus.jsp"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/"));
+		mockMvc.perform(get("/Noscript.jsp"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/"));
+		mockMvc.perform(get("/studenttest.jsp"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/"));
+		mockMvc.perform(get("/MsgDemo.jsp"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/messages"));
+		mockMvc.perform(get("/tmpFAQ.jsp"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/tempFAQ/tempFAQ.html"));
+		mockMvc.perform(get("/GalleryDisplay.jsp"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/gallery"));
 	}
 
 	@Test
@@ -166,6 +206,28 @@ class PublicAuthenticationFlowTests {
 				.param("inputEnrno", "123"))
 				.andExpect(status().isOk())
 				.andExpect(content().string(org.hamcrest.Matchers.containsString("A verification code has been sent")));
+	}
+
+	@Test
+	void legacySignupEndpointUsesTheEmailVerificationFlow() throws Exception {
+		EmailVerificationBEAN sent = new EmailVerificationBEAN();
+		sent.setSuccess(true);
+		sent.setNetwork(true);
+		when(emailVerificationBO.sendCode(any(EmailVerificationBEAN.class))).thenReturn(sent);
+
+		mockMvc.perform(post("/SignupSERVLET")
+				.param("inputFname", "A")
+				.param("inputLname", "User")
+				.param("gender", "m")
+				.param("dob", "2000-01-01")
+				.param("inputEmail", "a@example.com")
+				.param("inputPassyr", "1")
+				.param("branch", "1")
+				.param("inputEnrno", "123"))
+				.andExpect(status().isOk())
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("A verification code has been sent")));
+
+		verify(emailVerificationBO).sendCode(any(EmailVerificationBEAN.class));
 	}
 
 	@Test

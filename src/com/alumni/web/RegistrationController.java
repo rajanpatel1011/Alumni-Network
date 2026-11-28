@@ -80,7 +80,8 @@ public class RegistrationController {
 		}
 	}
 
-	@PostMapping(value = "/EmailVerificationSERVLET", produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping(value = {"/EmailVerificationSERVLET", "/SignupSERVLET"},
+			produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	public ResponseEntity<Map<String, String>> requestVerification(
 			@RequestParam String inputFname,

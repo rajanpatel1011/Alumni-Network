@@ -39,6 +39,8 @@ class AcademicOptionsFlowTests {
     void unauthenticatedBranchListIsUnauthorized() throws Exception {
         mockMvc.perform(get("/admin/branches"))
                 .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/admin/branch.jsp"))
+                .andExpect(status().isUnauthorized());
         verify(branchBO, never()).listBranches();
     }
 
@@ -49,6 +51,8 @@ class AcademicOptionsFlowTests {
         mockMvc.perform(post("/DelBranchSERVLET").param("flag", "3"))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/PassoutYearDisplaySERVLET"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/admin/passoutYear.jsp"))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(post("/PassoutYearAddSERVLET").param("year", "2025"))
                 .andExpect(status().isUnauthorized());

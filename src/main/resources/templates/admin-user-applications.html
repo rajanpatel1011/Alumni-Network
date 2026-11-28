@@ -3,6 +3,7 @@
 <head><meta charset="UTF-8"><title>User applications</title></head>
 <body>
 <header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
+<aside th:replace="~{fragments/admin-layout :: adminSidebar}"></aside>
 <main>
     <h2>User applications</h2>
     <p th:if="${applications.isEmpty()}">No user applications.</p>

@@ -11,6 +11,40 @@ import com.alumni.beans.DeleteAlbumBEAN;
 
 public class DeleteAlbumDAO {
 
+	public List<String> ownedAlbumMediaPaths(int albumId, int memberId) throws SQLException {
+		Connection con = null;
+		try {
+			con = ConnectionDAO.getConnection();
+			PreparedStatement album = con.prepareStatement(
+					"select upload_pic from album where a_Id=? and uplodr_Id=?");
+			album.setInt(1, albumId);
+			album.setInt(2, memberId);
+			ResultSet albumResult = album.executeQuery();
+			if (!albumResult.next()) {
+				return new ArrayList<>();
+			}
+
+			List<String> paths = new ArrayList<>();
+			String albumPath = albumResult.getString(1);
+			if (albumPath != null) {
+				paths.add(albumPath);
+			}
+			PreparedStatement photos = con.prepareStatement(
+					"select picture_loc from photos where a_Id=?");
+			photos.setInt(1, albumId);
+			ResultSet photoResults = photos.executeQuery();
+			while (photoResults.next()) {
+				String photoPath = photoResults.getString(1);
+				if (photoPath != null) {
+					paths.add(photoPath);
+				}
+			}
+			return paths;
+		} finally {
+			ConnectionDAO.closeConnection(con);
+		}
+	}
+
 	public int deleteOwnedAlbum(int albumId, int memberId) throws SQLException {
 		Connection con = null;
 		try {

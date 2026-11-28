@@ -1,6 +1,6 @@
 # Alumni Network
 
-Alumni Network is being migrated from a Java Servlet/JSP application to Spring Boot 4 and Thymeleaf in incremental phases. Migrated flows currently include public authentication, selected member and moderator workflows, and administrator queues and news/events. See the migration tracker for remaining work.
+Alumni Network is being migrated from a Java Servlet/JSP application to Spring Boot 4 and Thymeleaf. The public, member/community, moderator, and administrator workflows have migrated; Phase 4 is validating legacy URL compatibility, deployment behavior, and final source retirement. See the migration tracker for current cutover status.
 
 ## Requirements
 

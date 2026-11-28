@@ -36,7 +36,7 @@ public class ProfileController {
 		this.profilePhotoStorage = profilePhotoStorage;
     }
 
-    @GetMapping({"/profile", "/profileSERVLET"})
+    @GetMapping({"/profile", "/profileSERVLET", "/Profile.jsp"})
     public String ownProfile(@SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user,
                              @RequestParam(required = false) String flag, Model model, HttpServletResponse response) {
         if (user == null) {
@@ -56,7 +56,7 @@ public class ProfileController {
         return "profile";
     }
 
-    @GetMapping({"/StudentSERVLET", "/student"})
+    @GetMapping({"/StudentSERVLET", "/student", "/student.jsp"})
     public String memberProfile(@RequestParam int id,
                                 @SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user,
                                 Model model, HttpServletResponse response) {
@@ -79,7 +79,7 @@ public class ProfileController {
         return "profile";
     }
 
-    @GetMapping({"/profile/edit", "/EditProfileSERVLET"})
+    @GetMapping({"/profile/edit", "/EditProfileSERVLET", "/EditProfile.jsp"})
 	public String editProfile(@SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user,
 			@RequestParam(required = false) String photo,
 			@RequestParam(required = false) String password,

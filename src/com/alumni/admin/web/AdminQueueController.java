@@ -220,7 +220,7 @@ public class AdminQueueController {
         return "redirect:/admin/initial-users?notice=created";
     }
 
-    @GetMapping({"/admin/initial-moderators", "/InitModDisplaySERVLET"})
+    @GetMapping({"/admin/initial-moderators", "/InitModDisplaySERVLET", "/admin/initMod.jsp"})
     public String initialModerators(
             @SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
             Model model,

@@ -13,7 +13,8 @@ public class StudentDAO {
 		try {
 			con = ConnectionDAO.getConnection();
 			PreparedStatement ps = con
-					.prepareStatement("INSERT INTO repoted_users(Repoted_UId,Repoter_UId,issu_msg)VALUES (?,?,?);");
+					.prepareStatement("INSERT INTO repoted_users"
+							+ "(Repoted_UId,Repoter_UId,issu_msg,ban) VALUES (?,?,?,0);");
 			ps.setInt(1, bean.getReportedId());
 			ps.setInt(2, bean.getReporterId());
 			ps.setString(3, bean.getIssuMsg());

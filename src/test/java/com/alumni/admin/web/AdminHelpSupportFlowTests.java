@@ -37,6 +37,10 @@ class AdminHelpSupportFlowTests {
     void unauthenticatedHelpSupportQueueIsUnauthorized() throws Exception {
         mockMvc.perform(get("/admin/help-support"))
                 .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/admin/helpSupp.jsp"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/admin/HelpandSupportDisplaySERVELT.jsp"))
+                .andExpect(status().isUnauthorized());
         mockMvc.perform(post("/admin/help-support/23/delete"))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(post("/admin/help-support/23/reply").param("reply", "Not authorized"))

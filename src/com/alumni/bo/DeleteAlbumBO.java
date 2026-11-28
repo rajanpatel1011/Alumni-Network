@@ -9,6 +9,10 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class DeleteAlbumBO {
+	public List<String> ownedAlbumMediaPaths(int albumId, int memberId) throws SQLException {
+		return new DeleteAlbumDAO().ownedAlbumMediaPaths(albumId, memberId);
+	}
+
 	public int deleteOwnedAlbum(int albumId, int memberId) throws SQLException {
 		return new DeleteAlbumDAO().deleteOwnedAlbum(albumId, memberId);
 	}

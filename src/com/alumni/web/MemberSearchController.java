@@ -29,7 +29,7 @@ public class MemberSearchController {
 		this.searchMembersBO = searchMembersBO;
 	}
 
-	@GetMapping({"/members", "/member/search"})
+	@GetMapping({"/members", "/member/search", "/searchmember.jsp"})
 	public String searchPage(
 			@SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user,
 			@RequestParam(name = "branchId", required = false) Integer branchId,

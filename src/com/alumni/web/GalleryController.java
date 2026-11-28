@@ -143,17 +143,22 @@ public class GalleryController {
         return "redirect:/gallery";
     }
 
-    @GetMapping({"/gallery/albums/{albumId}", "/PhotoDisplaySERVLET"})
+    @GetMapping({"/gallery/albums/{albumId}", "/PhotoDisplaySERVLET", "/ImageViewer.jsp"})
     public String album(@SessionAttribute(name = "loginBEAN", required = false) LoginBEAN user,
                         @RequestParam(name = "albumId", required = false) Integer pathAlbumId,
                         @RequestParam(name = "param", required = false) Integer legacyAlbumId,
+                        @RequestParam(name = "A_id", required = false) Integer legacyImageViewerAlbumId,
+                        @RequestParam(name = "a_id", required = false) Integer alternateImageViewerAlbumId,
                         @org.springframework.web.bind.annotation.PathVariable(required = false) Integer albumId,
                         Model model,
                         HttpServletResponse response) {
         if (user == null) {
             return "redirect:/login?validation=2";
         }
-        Integer id = albumId != null ? albumId : (pathAlbumId != null ? pathAlbumId : legacyAlbumId);
+        Integer id = albumId != null ? albumId
+                : (pathAlbumId != null ? pathAlbumId
+                : (legacyAlbumId != null ? legacyAlbumId
+                : (legacyImageViewerAlbumId != null ? legacyImageViewerAlbumId : alternateImageViewerAlbumId)));
         if (id == null || id <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Album ID is required.");
         }
@@ -254,10 +259,12 @@ public class GalleryController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Album ID is required.");
         }
         try {
+            List<String> mediaPaths = deleteAlbumBO.ownedAlbumMediaPaths(id, user.getM_id());
             if (deleteAlbumBO.deleteOwnedAlbum(id, user.getM_id()) == 0) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Album was not found or is not owned by this member.");
             }
+            deleteGalleryMedia(mediaPaths, user.getM_id());
         } catch (SQLException exception) {
             logger.error("Album {} could not be deleted by member {}", id, user.getM_id(), exception);
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
@@ -283,10 +290,12 @@ public class GalleryController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Photo ID is required.");
         }
         try {
+            String mediaPath = deletePicBO.ownedPhotoPath(id, user.getM_id());
             if (deletePicBO.deleteOwnedPhoto(id, user.getM_id()) == 0) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Photo was not found or is not owned by this member.");
             }
+            deleteGalleryMedia(mediaPath == null ? List.of() : List.of(mediaPath), user.getM_id());
         } catch (SQLException exception) {
             logger.error("Photo {} could not be deleted by member {}", id, user.getM_id(), exception);
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
@@ -294,6 +303,18 @@ public class GalleryController {
         }
         return targetAlbumId == null ? "redirect:/gallery"
                 : "redirect:/gallery/albums/" + targetAlbumId;
+    }
+
+    private void deleteGalleryMedia(List<String> mediaPaths, int memberId) {
+        for (String mediaPath : mediaPaths) {
+            try {
+                mediaStorage.deleteIfManaged(mediaPath);
+            } catch (IOException exception) {
+                logger.error("Gallery media could not be removed for member {}", memberId, exception);
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "Gallery record was deleted, but its managed media could not be removed.", exception);
+            }
+        }
     }
 
     private String first(String first, String second) {
