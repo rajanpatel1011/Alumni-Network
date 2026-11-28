@@ -21,6 +21,19 @@ export DB_PASSWORD=alumni-local-only
 
 The compose service mounts `src/database/aumninw.sql` and then applies `database/migrations/001-phase1-email-verification.sql` on first initialization. Its development credentials are local-only; override them with `MYSQL_ROOT_PASSWORD`, `DB_USERNAME`, and `DB_PASSWORD` when needed. To discard and restore this disposable database, run `docker compose down -v` followed by `docker compose up -d database`.
 
+For an already installed local MySQL or MariaDB, restore and patch a fresh local schema manually:
+
+```sh
+mysql -u root -p < src/database/aumninw.sql
+mysql -u root -p aumninw < database/migrations/001-phase1-email-verification.sql
+mysql -u root -p -e "CREATE USER IF NOT EXISTS 'alumni_local'@'localhost' IDENTIFIED BY 'choose-a-local-password'; GRANT ALL PRIVILEGES ON aumninw.* TO 'alumni_local'@'localhost';"
+export DB_URL=jdbc:mysql://127.0.0.1:3306/aumninw
+export DB_USERNAME=alumni_local
+export DB_PASSWORD=choose-a-local-password
+```
+
+Replace the example password with a local-only value. If the `alumni_local` account already exists, update its password with `ALTER USER` as needed. Do not run the dump against a database whose existing data must be retained.
+
 Registration verification sends mail through Spring Boot's `JavaMailSender`. Configure `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, and `EMAIL_FROM` in the environment. The sender defaults to `SPRING_MAIL_USERNAME`; email delivery fails explicitly when the sender address or mail service is unavailable. These settings are needed only to exercise actual email delivery.
 
 Run the application with:

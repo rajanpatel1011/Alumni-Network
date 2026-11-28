@@ -43,11 +43,15 @@ Record future database work separately after the application migration is stable
 - [x] Kept the current DAOs and MySQL access in place.
 - [x] Added Spring Boot `JavaMailSender` integration with external `SPRING_MAIL_*` and `EMAIL_FROM` configuration.
 - [x] Added a local MariaDB Compose setup that restores `src/database/aumninw.sql` and applies the Phase 1 email-verification schema patch.
+- [x] Documented manual restoration and application-user configuration for local MySQL/MariaDB.
+- [x] Configured cookie-only session tracking after live verification exposed URL-rewritten session redirects breaking the home route.
 - [x] Updated the deployment `Procfile`, README, and signup date handling for this phase.
 - [x] Built and packaged the executable JAR and smoke-tested the migrated pages and static resources over HTTP.
 - [x] Added 10 automated MVC tests for public template rendering, login success/failure, registration validation and verification, mail failure handling, and session behavior.
 - [x] Added 2 mail-service unit tests for message construction and missing sender configuration.
 - [x] Verified the clean Maven build and test lifecycle with `mvn clean verify` (12 tests, no failures).
+- [x] Restored the legacy dump and Phase 1 patch into local MySQL; verified seeded member login, invalid-password rejection, session logout, and database-backed registration options.
+- [x] Verified registration email delivery with a local SMTP capture, successful verification-code submission, and persisted verified state; removed the temporary test registration afterward.
 
 ### Known migration gaps
 
@@ -56,8 +60,7 @@ Record future database work separately after the application migration is stable
 - [ ] Automated controller/template coverage does not replace JDBC integration and end-to-end tests.
 - [ ] Validate the complete legacy registration lifecycle and exact account approval/activation behavior before declaring signup fully migrated.
 - [ ] Existing DAO patterns, connection management, and SQL remain legacy implementation details for now; address database/persistence separately.
-- [ ] Authentication and registration have not been verified against the restored local database; Docker is not installed in the current environment.
-- [ ] Mail delivery has not been integration-tested because a configured SMTP service is unavailable; message formatting, sender validation, and controller failure handling have automated coverage.
+- [ ] Delivery through a real external SMTP provider has not been tested; the application SMTP exchange and verification lifecycle were exercised with a local capture server.
 - [ ] Review and replace legacy static assets/dependencies only where needed as pages migrate.
 - [ ] Ensure secrets and local configuration files remain excluded from version control.
 
@@ -71,7 +74,7 @@ Record future database work separately after the application migration is stable
 - Do not include unrelated workspace files or local IDE settings in a phase commit.
 - If a phase is incomplete, blocked, or fails verification, record that status here and do not describe it as a completed migration checkpoint.
 
-The initial Spring Boot foundation and public/authentication work is the first repository checkpoint. Automated MVC and mail-service tests are in place, but Phase 1 remains in progress until database integration can run and a mail transport is configured for delivery verification.
+The initial Spring Boot foundation and public/authentication work is the first repository checkpoint. Automated tests and local database/SMTP verification are complete for the implemented flows. Phase 1 remains in progress until the complete legacy registration approval/activation behavior is confirmed and delivery through the deployment mail provider is verified.
 
 ### Phase 1 — Runtime and public/authentication foundation
 
@@ -81,8 +84,9 @@ The initial Spring Boot foundation and public/authentication work is the first r
 - [x] Preserve the current JDBC business-object/DAO path for this phase.
 - [x] Add automated tests for login success/failure, registration validation, verification success/failure, mail delivery errors, session behavior, and template rendering.
 - [x] Add a local restore path from the existing MySQL dump and a targeted patch for the email-verification fields required by registration.
-- [ ] Confirm authentication and registration behavior against the restored representative database without changing its existing business schema. Blocked until Docker is available to run the local database.
-- [ ] Verify actual email delivery with a configured mail transport.
+- [x] Confirm authentication and registration verification behavior against the restored representative database without changing its existing business schema.
+- [x] Verify verification email send and code-driven state update with a local SMTP capture server.
+- [ ] Verify delivery with the configured external mail provider before production use.
 
 ### Phase 2 — Member and community workflows
 
@@ -239,3 +243,4 @@ The entries below are legacy `@WebServlet` mappings, grouped by source package. 
 | 2026-11-25 | Added automated Phase 1 MVC tests; database authentication and mail-delivery integration verification remain outstanding. |
 | 2026-11-25 | Added local MariaDB restore/verification schema setup and moved verification email delivery to configurable Spring Mail. |
 | 2026-11-25 | Updated progress after `mvn clean verify`: all 12 automated MVC and mail-service tests pass; live database and mail transport checks remain blocked on local services/configuration. |
+| 2026-11-28 | Restored the local database and verified login, session behavior, registration options, SMTP capture, code verification, and persisted verification flags; fixed cookie-only session tracking and documented manual MySQL setup. |
