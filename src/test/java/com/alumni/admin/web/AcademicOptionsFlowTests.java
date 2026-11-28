@@ -43,6 +43,28 @@ class AcademicOptionsFlowTests {
     }
 
     @Test
+    void everyAcademicOptionMutationAndQueueRequiresAnAuthenticatedAdmin() throws Exception {
+        mockMvc.perform(post("/BranchAddSERVLET").param("inputbranch", "Computer"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/DelBranchSERVLET").param("flag", "3"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/PassoutYearDisplaySERVLET"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/PassoutYearAddSERVLET").param("year", "2025"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/DelPassoutYearSERVLET").param("flag", "15"))
+                .andExpect(status().isUnauthorized());
+
+        verify(branchBO, never()).checkAddedBranch(anyString());
+        verify(branchBO, never()).addBranch(anyString());
+        verify(branchBO, never()).delectBranch(3);
+        verify(passoutYearBO, never()).listYears();
+        verify(passoutYearBO, never()).checkAddYear(anyString());
+        verify(passoutYearBO, never()).addYear(anyString());
+        verify(passoutYearBO, never()).deleteYear(15);
+    }
+
+    @Test
     void authenticatedAdminSeesBranches() throws Exception {
         BranchDrpBEAN branch = new BranchDrpBEAN();
         branch.setBranchId(3);

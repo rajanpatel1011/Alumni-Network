@@ -51,8 +51,33 @@ class AdminNewsEventFlowTests {
     void unauthenticatedNewsAndEventArchivesAreUnauthorized() throws Exception {
         mockMvc.perform(get("/admin/news")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/admin/events")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/NewsCreateSERVLET")).andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/NewsCreateSERVLET")
+                        .param("title", "News").param("discription", "Description").param("status", "0"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/admin/news/4/delete")).andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/admin/news/4/visibility").param("status", "1"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/EventCreateSERVLET")).andExpect(status().isUnauthorized());
+        mockMvc.perform(multipart("/EventCreateSERVLET")
+                        .file(new MockMultipartFile("imagefile", "poster.png", "image/png", new byte[]{1}))
+                        .param("title", "Event").param("OrgDate", "2026-07-14")
+                        .param("description", "Description"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/EventDeleteSERVLET").param("param", "8"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/EventVisibilitySERVLET").param("hidden", "8").param("option", "1"))
+                .andExpect(status().isUnauthorized());
         verify(newsBO, never()).news();
+        verify(newsBO, never()).createNews(any(NewsBEAN.class));
+        verify(newsBO, never()).deleteNews(4);
+        verify(newsBO, never()).setNewsVisibility(4, 1);
         verify(eventBO, never()).EventDisplay();
+        verify(eventBO, never()).CreateEvent(any());
+        verify(eventBO, never()).DeleteEvent(any());
+        verify(eventBO, never()).eventvisibilltyON(8);
+        verify(eventBO, never()).eventvisibilltyOFF(8);
+        verify(eventMediaStorage, never()).store(any());
     }
 
     @Test

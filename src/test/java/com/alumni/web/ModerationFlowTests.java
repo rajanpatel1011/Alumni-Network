@@ -19,8 +19,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -49,6 +49,55 @@ class ModerationFlowTests {
         mockMvc.perform(get("/moderation/document-requests")
                 .session(session(member(7, 0))))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void unauthenticatedUsersAndMembersCannotUseAnyPrivilegedQueueOrMutation() throws Exception {
+        MockHttpSession memberSession = session(member(7, 0));
+        mockMvc.perform(get("/moderation/document-requests"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/moderation/document-requests/12/delete"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/moderation/document-requests/12/status").param("status", "ready"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/moderation/user-requests"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/moderation/user-requests/15").param("decision", "reject"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/moderation/moderator-requests"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/moderation/moderator-requests/22").param("decision", "reject"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/moderation/reported-users"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/moderation/reported-users/9/warning")
+                        .param("warning", "Not authorized"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/moderation/document-requests").session(memberSession))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/moderation/document-requests/12/delete").session(memberSession))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/moderation/document-requests/12/status")
+                        .session(memberSession).param("status", "ready"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/moderation/user-requests").session(memberSession))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/moderation/user-requests/15")
+                        .session(memberSession).param("decision", "reject"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/moderation/moderator-requests").session(memberSession))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/moderation/moderator-requests/22")
+                        .session(memberSession).param("decision", "reject"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/moderation/reported-users").session(memberSession))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/moderation/reported-users/9/warning")
+                        .session(memberSession).param("warning", "Not authorized"))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(documentRequestBO, userRequestBO, moderatorRequestBO, reportedUserBO);
     }
 
     @Test

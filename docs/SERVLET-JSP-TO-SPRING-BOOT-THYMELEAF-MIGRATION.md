@@ -114,7 +114,7 @@ The initial Spring Boot foundation and public/authentication work is the first r
 - [x] Migrate user applications and initial user/moderator queues with protected admin routes and Thymeleaf views.
 - [x] Migrate news and event creation, display, deletion, and visibility controls with admin-only MVC routes, Thymeleaf views, event poster storage, and legacy route compatibility.
 - [x] Migrate help/support display, deletion, and replies with administrator authorization and configurable Spring Mail delivery.
-- [ ] Apply and test authorization rules for every privileged action (all migrated actions are individually protected; continue coverage as additional workflows migrate).
+- [x] Apply and test authorization rules for every migrated privileged action, including admin-only operations and moderator queues/mutations; verify unauthenticated and non-moderator requests are rejected before business services run.
 - [ ] Replace admin JSP header/sidebar includes with Thymeleaf fragments.
 
 ### Phase 4 — Cutover and legacy retirement

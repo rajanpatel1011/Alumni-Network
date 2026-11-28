@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -53,6 +54,46 @@ class AdminQueueFlowTests {
     void unauthenticatedApplicationQueueIsUnauthorized() throws Exception {
         mockMvc.perform(get("/admin/user-applications"))
                 .andExpect(status().isUnauthorized());
+        verify(userAppBO, never()).displayApp();
+    }
+
+    @Test
+    void adminSessionWithoutLoggedInFlagIsUnauthorized() throws Exception {
+        mockMvc.perform(get("/admin/user-applications")
+                        .session(session(new AdminLoginBEAN())))
+                .andExpect(status().isUnauthorized());
+        verify(userAppBO, never()).displayApp();
+    }
+
+    @Test
+    void everyAdminQueueMutationRequiresAnAuthenticatedAdmin() throws Exception {
+        mockMvc.perform(post("/UpdateUserAppSERVLET")
+                        .param("result", "12")
+                        .param("status", "ready"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/DeleteUserAppSERVLET").param("result", "12"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/admin/initial-users"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/InitUserSERVLET")
+                        .param("uid", "ravi").param("pwd", "secret").param("cpwd", "secret")
+                        .param("fname", "Ravi").param("lname", "Shah").param("gender", "m")
+                        .param("dob", "2000-01-01").param("email", "ravi@example.com")
+                        .param("branch", "3").param("inputPassyr", "15").param("enrno", "ENR-1"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/admin/initial-moderators"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/BecomemInitModSERVLET").param("flag", "9"))
+                .andExpect(status().isUnauthorized());
+
+        verify(userAppBO, never()).getStatus(12);
+        verify(userAppBO, never()).updateAppStatus(any());
+        verify(userAppBO, never()).deleteApp(12);
+        verify(branchBO, never()).listBranches();
+        verify(passoutYearBO, never()).listYears();
+        verify(initUserBO, never()).adduser(any());
+        verify(initModBO, never()).getIntUserList();
+        verify(initModBO, never()).BecomeInitMod(any());
     }
 
     @Test
