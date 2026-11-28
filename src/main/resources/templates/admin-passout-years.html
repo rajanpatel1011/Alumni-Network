@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage pass-out years | Alumni Network</title>
+</head>
+<body>
+<header>
+    <h1>Alumni Network Administration</h1>
+    <nav aria-label="Administrator navigation">
+        <a th:href="@{/admin/dashboard}">Dashboard</a>
+        <a th:href="@{/admin/branches}">Branches</a>
+        <a th:href="@{/admin/passout-years}">Pass-out years</a>
+    </nav>
+    <form th:action="@{/admin/logout}" method="post">
+        <button type="submit">Log out</button>
+    </form>
+</header>
+<main>
+    <h2>Pass-out years</h2>
+    <form th:action="@{/admin/passout-years}" method="post">
+        <label for="year">Pass-out year</label>
+        <input id="year" name="year" type="number" min="1900" max="2100" required>
+        <button type="submit">Add year</button>
+    </form>
+
+    <p th:if="${years.isEmpty()}">No pass-out years configured.</p>
+    <table th:if="${!years.isEmpty()}">
+        <thead><tr><th>Year</th><th>Action</th></tr></thead>
+        <tbody>
+        <tr th:each="year : ${years}">
+            <td th:text="${year.passOutYear}">Year</td>
+            <td>
+                <form th:action="@{/admin/passout-years/{id}/delete(id=${year.passOutYearId})}" method="post">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

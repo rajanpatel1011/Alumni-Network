@@ -109,7 +109,7 @@ The initial Spring Boot foundation and public/authentication work is the first r
 ### Phase 3 — Moderator and administration workflows
 
 - [x] Migrate moderator authentication/session flow and moderator dashboard.
-- [ ] Migrate branch and pass-out-year management.
+- [x] Migrate branch and pass-out-year management with authenticated admin CRUD, duplicate checks, and Thymeleaf pages.
 - [ ] Migrate user applications and moderator/user request queues.
 - [ ] Migrate news and event creation, display, deletion, and visibility controls.
 - [ ] Migrate help/support display, deletion, and replies.
@@ -266,3 +266,4 @@ The entries below are legacy `@WebServlet` mappings, grouped by source package. 
 | 2026-11-28 | Replaced duplicated member-facing page headers and footers with shared Thymeleaf member-layout fragments, including moderator navigation links. |
 | 2026-11-28 | Completed the Phase 2 member/community migration checkpoint and moved current implementation work to Phase 3: moderator and administration workflows. |
 | 2026-11-28 | Started Phase 3 by migrating administrator login/logout and the Thymeleaf admin dashboard with separate session protection and legacy route compatibility. |
+| 2026-11-28 | Migrated administrator branch and pass-out-year listing, add, duplicate validation, and delete operations. |

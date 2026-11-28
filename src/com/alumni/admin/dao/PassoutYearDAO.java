@@ -4,10 +4,33 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import com.alumni.beans.PassoutYrDrpBEAN;
 
 import com.alumni.dao.ConnectionDAO;
 
 public class PassoutYearDAO {
+
+	public List<PassoutYrDrpBEAN> listYears() throws SQLException {
+		Connection con=null;
+		try {
+			con=ConnectionDAO.getConnection();
+			PreparedStatement ps=con.prepareStatement(
+					"select p_Id,Passout_yr from passout_year order by Passout_yr");
+			ResultSet rs=ps.executeQuery();
+			List<PassoutYrDrpBEAN> years=new ArrayList<>();
+			while (rs.next()) {
+				PassoutYrDrpBEAN year=new PassoutYrDrpBEAN();
+				year.setPassOutYearId(rs.getInt(1));
+				year.setPassOutYear(rs.getString(2));
+				years.add(year);
+			}
+			return years;
+		} finally {
+			ConnectionDAO.closeConnection(con);
+		}
+	}
 
 	public int addYear(String year) throws SQLException {
 

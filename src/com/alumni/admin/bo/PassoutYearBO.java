@@ -3,7 +3,11 @@ package com.alumni.admin.bo;
 import java.sql.SQLException;
 
 import com.alumni.admin.dao.PassoutYearDAO;
+import com.alumni.beans.PassoutYrDrpBEAN;
+import java.util.List;
+import org.springframework.stereotype.Service;
 
+@Service
 public class PassoutYearBO {
 
 	public int addYear(String year) throws SQLException {
@@ -20,5 +24,9 @@ public class PassoutYearBO {
 	public void deleteYear(int year) throws SQLException {
 		PassoutYearDAO dao = new PassoutYearDAO();
 		dao.deleteYear(year);
+	}
+
+	public List<PassoutYrDrpBEAN> listYears() throws SQLException {
+		return new PassoutYearDAO().listYears();
 	}
 }

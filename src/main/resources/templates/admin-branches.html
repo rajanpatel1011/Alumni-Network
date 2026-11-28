@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage branches | Alumni Network</title>
+</head>
+<body>
+<header>
+    <h1>Alumni Network Administration</h1>
+    <nav aria-label="Administrator navigation">
+        <a th:href="@{/admin/dashboard}">Dashboard</a>
+        <a th:href="@{/admin/branches}">Branches</a>
+        <a th:href="@{/admin/passout-years}">Pass-out years</a>
+    </nav>
+    <form th:action="@{/admin/logout}" method="post">
+        <button type="submit">Log out</button>
+    </form>
+</header>
+<main>
+    <h2>Branches</h2>
+    <form th:action="@{/admin/branches}" method="post">
+        <label for="branch">Branch name</label>
+        <input id="branch" name="branch" type="text" maxlength="50" required>
+        <button type="submit">Add branch</button>
+    </form>
+
+    <p th:if="${branches.isEmpty()}">No branches configured.</p>
+    <table th:if="${!branches.isEmpty()}">
+        <thead><tr><th>Name</th><th>Action</th></tr></thead>
+        <tbody>
+        <tr th:each="branch : ${branches}">
+            <td th:text="${branch.branch}">Branch</td>
+            <td>
+                <form th:action="@{/admin/branches/{id}/delete(id=${branch.branchId})}" method="post">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
