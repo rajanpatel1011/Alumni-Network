@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create event | Alumni Network</title>
+</head>
+<body>
+<header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
+<main>
+    <h2>Create event</h2>
+    <form th:action="@{/admin/events}" method="post" enctype="multipart/form-data">
+        <label for="title">Title</label>
+        <input id="title" name="title" type="text" maxlength="50" required>
+        <label for="poster">Event poster (JPEG or PNG, up to 5 MB)</label>
+        <input id="poster" name="image" type="file" accept="image/jpeg,image/png" required>
+        <label for="organizedDate">Organized date</label>
+        <input id="organizedDate" name="organizedDate" type="date" required>
+        <label for="description">Description</label>
+        <textarea id="description" name="description" maxlength="500" required></textarea>
+        <button type="submit">Create event</button>
+    </form>
+    <p><a th:href="@{/admin/events}">Back to events</a></p>
+</main>
+</body>
+</html>

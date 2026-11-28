@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage news | Alumni Network</title>
+</head>
+<body>
+<header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
+<main>
+    <h2>News archive</h2>
+    <p th:if="${param.notice != null}" th:text="|News ${param.notice[0]}|">News updated</p>
+    <p><a th:href="@{/admin/news/new}">Create news</a></p>
+    <p th:if="${news.isEmpty()}">No news items.</p>
+    <table th:if="${!news.isEmpty()}">
+        <thead><tr><th>Title</th><th>Description</th><th>Posted</th><th>Visibility</th><th>Actions</th></tr></thead>
+        <tbody>
+        <tr th:each="item : ${news}">
+            <td th:text="${item.title}">Title</td>
+            <td th:text="${item.description}">Description</td>
+            <td th:text="${item.date_time == null ? '' : #dates.format(item.date_time, 'yyyy-MM-dd HH:mm')}">Date</td>
+            <td th:text="${item.hideStatus == 0 ? 'Shown' : 'Hidden'}">Shown</td>
+            <td>
+                <form th:action="@{/admin/news/{id}/visibility(id=${item.newsId})}" method="post">
+                    <input type="hidden" name="status" th:value="${item.hideStatus == 0 ? 1 : 0}">
+                    <button type="submit" th:text="${item.hideStatus == 0 ? 'Hide' : 'Show'}">Hide</button>
+                </form>
+                <form th:action="@{/admin/news/{id}/delete(id=${item.newsId})}" method="post">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

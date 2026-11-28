@@ -3,11 +3,20 @@ package com.alumni.admin.beans;
 import java.util.Date;
 
 public class NewsBEAN {
+	private int newsId;
 	private String title;
 	private String description;
 	private int hideStatus;
 	private Date date_time;
 	private Boolean Success;
+
+	public int getNewsId() {
+		return newsId;
+	}
+
+	public void setNewsId(int newsId) {
+		this.newsId = newsId;
+	}
 
 	public Boolean getSuccess() {
 		return Success;

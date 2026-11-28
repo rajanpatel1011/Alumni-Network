@@ -82,7 +82,7 @@ class AdminAuthenticationFlowTests {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("adminloginBEAN", admin);
 
-        mockMvc.perform(get("/NewsDisplaySERVLET").session(session))
+        mockMvc.perform(get("/admin/dashboard").session(session))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin-dashboard"));
     }

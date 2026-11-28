@@ -64,6 +64,7 @@ Record future database work separately after the application migration is stable
 - [ ] Delivery through a real external SMTP provider has not been tested; the application SMTP exchange and verification lifecycle were exercised with a local capture server.
 - [ ] Review and replace legacy static assets/dependencies only where needed as pages migrate.
 - [ ] Ensure secrets and local configuration files remain excluded from version control.
+- [ ] Apply a production database migration for the event visibility `flag` column before deploying event visibility controls; only the local restore compatibility patch is included in this phase.
 
 ## Migration work plan
 
@@ -111,7 +112,7 @@ The initial Spring Boot foundation and public/authentication work is the first r
 - [x] Migrate moderator authentication/session flow and moderator dashboard.
 - [x] Migrate branch and pass-out-year management with authenticated admin CRUD, duplicate checks, and Thymeleaf pages.
 - [x] Migrate user applications and initial user/moderator queues with protected admin routes and Thymeleaf views.
-- [ ] Migrate news and event creation, display, deletion, and visibility controls.
+- [x] Migrate news and event creation, display, deletion, and visibility controls with admin-only MVC routes, Thymeleaf views, event poster storage, and legacy route compatibility.
 - [ ] Migrate help/support display, deletion, and replies.
 - [ ] Apply and test authorization rules for every privileged action.
 - [ ] Replace admin JSP header/sidebar includes with Thymeleaf fragments.
@@ -268,3 +269,4 @@ The entries below are legacy `@WebServlet` mappings, grouped by source package. 
 | 2026-11-28 | Started Phase 3 by migrating administrator login/logout and the Thymeleaf admin dashboard with separate session protection and legacy route compatibility. |
 | 2026-11-28 | Migrated administrator branch and pass-out-year listing, add, duplicate validation, and delete operations. |
 | 2026-11-28 | Migrated admin user-application status/deletion, initial-user creation, and initial-moderator promotion queues with session authorization and legacy aliases. |
+| 2026-11-28 | Migrated admin news and event listing, creation, deletion, and visibility controls with protected legacy-compatible MVC routes, safe poster storage, and a local restore patch for the historical event schema. |

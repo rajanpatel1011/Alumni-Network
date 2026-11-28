@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create news | Alumni Network</title>
+</head>
+<body>
+<header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
+<main>
+    <h2>Create news</h2>
+    <form th:action="@{/admin/news}" method="post">
+        <label for="title">Title</label>
+        <input id="title" name="title" type="text" maxlength="50" required>
+        <label for="description">Description</label>
+        <textarea id="description" name="description" maxlength="200" required></textarea>
+        <label for="status">Visibility</label>
+        <select id="status" name="status">
+            <option value="0">Show</option>
+            <option value="1">Hide</option>
+        </select>
+        <button type="submit">Create news</button>
+    </form>
+    <p><a th:href="@{/admin/news}">Back to news archive</a></p>
+</main>
+</body>
+</html>

@@ -71,7 +71,7 @@ public class AdminAuthenticationController {
         }
     }
 
-    @GetMapping({"/admin/dashboard", "/NewsDisplaySERVLET"})
+    @GetMapping("/admin/dashboard")
     public String dashboard(
             @SessionAttribute(name = "adminloginBEAN", required = false) AdminLoginBEAN admin,
             Model model,

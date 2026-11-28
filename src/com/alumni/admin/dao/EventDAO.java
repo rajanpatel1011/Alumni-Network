@@ -4,9 +4,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.text.SimpleDateFormat;
+import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.sql.Date;
 import java.util.List;
 
 import com.alumni.admin.beans.EventCreateBEAN;
@@ -15,139 +14,75 @@ import com.alumni.dao.ConnectionDAO;
 
 public class EventDAO {
 
-	public void CreateEvent(EventCreateBEAN bean) 
-	{
-		Connection con=null;
-		try
-		{	
-			SimpleDateFormat formetter=new SimpleDateFormat("yyyy-mm-dd");
-			String newdate1=formetter.format(bean.getOrgdate());
-			con=ConnectionDAO.getConnection();
-			PreparedStatement st=con.prepareStatement("INSERT INTO event values(?,?,?,?,?,now(),?)");
-			st.setInt(1,0);
-			st.setString(2,bean.getTitle());
-			st.setString(3,bean.getEvent_pic());
-			st.setString(4,newdate1);
-			st.setString(5,bean.getDescription());
-			st.setInt(6,1);
-			st.executeUpdate();
-		
+	public void CreateEvent(EventCreateBEAN bean) throws SQLException {
+		try (Connection con = ConnectionDAO.getConnection();
+				PreparedStatement statement = con.prepareStatement(
+						"INSERT INTO event (title, evnt_Pic, org_dat_time, description, date_time, flag) " +
+								"VALUES (?, ?, ?, ?, now(), 1)")) {
+			statement.setString(1, bean.getTitle());
+			statement.setString(2, bean.getEvent_pic());
+			statement.setTimestamp(3, new Timestamp(bean.getOrgdate().getTime()));
+			statement.setString(4, bean.getDescription());
+			statement.executeUpdate();
 		}
-		catch(Exception e)
-		{
-			System.out.println (e);
-		}
-	
-		
 	}
-	public void DeleteEvent(EventCreateBEAN bean) 
-	{
-		Connection con=null;
-		try
-		{	
-			con=ConnectionDAO.getConnection();
-			PreparedStatement st=con.prepareStatement("delete from event where evnt_id=?");
-			st.setInt(1,bean.getE_id());
-			st.executeUpdate();
-		
+
+	public void DeleteEvent(EventCreateBEAN bean) throws SQLException {
+		try (Connection con = ConnectionDAO.getConnection();
+				PreparedStatement statement = con.prepareStatement("delete from event where evnt_Id=?")) {
+			statement.setInt(1, bean.getE_id());
+			statement.executeUpdate();
 		}
-		catch(Exception e)
-		{
-			System.out.println (e);
-		}
-	
-		
 	}
-	
-	public List<EventDisplayBEAN> eventDisplay() throws SQLException
-	{
-		Connection con=null;
-		try
-		{	
-			
-			con=ConnectionDAO.getConnection();
-			PreparedStatement st=con.prepareStatement("Select * from event");
-			ResultSet rs=st.executeQuery();
-			List<EventDisplayBEAN> list=new ArrayList<EventDisplayBEAN>();
-		
-			if(rs.next())
-			{
-				do{
-					int Event_id=rs.getInt(1);
-					String title=rs.getString(2);
-					String pic_path=rs.getString(3);
-					Date orgdate=rs.getDate(4);
-					String Description=rs.getString(5);
-					Date posteddate=rs.getDate(6);
-					int Flag=rs.getInt(7);
-					EventDisplayBEAN bean=new EventDisplayBEAN();
-					bean.setEvent_id(Event_id);
-					bean.setTitle(title);
-					bean.setDescription(Description);
-					bean.setFlag(Flag);
-					bean.setOrg_date(orgdate);
-					bean.setPic_path(pic_path);
-					bean.setPosteddate(posteddate);
-					list.add(bean);
-			
-					}
-			while(rs.next());
-				
-			return list;
+
+	public String eventPicture(int eventId) throws SQLException {
+		try (Connection con = ConnectionDAO.getConnection();
+				PreparedStatement statement = con.prepareStatement(
+						"select evnt_Pic from event where evnt_Id=?")) {
+			statement.setInt(1, eventId);
+			try (ResultSet rs = statement.executeQuery()) {
+				return rs.next() ? rs.getString("evnt_Pic") : null;
 			}
-			else
-				return null;
-	
-	
-		
-			
-	}
-		finally
-		{
-			ConnectionDAO.closeConnection(con);
 		}
-	
-	
-	}
-	public void eventVisibilityON(int e_id) throws SQLException
-	{
-		Connection con=null;
-		try
-		{	
-			
-			con=ConnectionDAO.getConnection();
-			PreparedStatement st=con.prepareStatement("update event set flag=? where evnt_id=?");
-			st.setInt(1,1);
-			st.setInt(2,e_id);
-			st.executeUpdate();	
-	}
-		finally
-		{
-			ConnectionDAO.closeConnection(con);
-		}
-	
-	
-	}
-	public void eventVisibilityOFF(int e_id) throws SQLException
-	{
-		Connection con=null;
-		try
-		{	
-			
-			con=ConnectionDAO.getConnection();
-			PreparedStatement st=con.prepareStatement("update event set flag=? where evnt_id=?");
-			st.setInt(1,0);
-			st.setInt(2,e_id);
-			st.executeUpdate();	
-	}
-		finally
-		{
-			ConnectionDAO.closeConnection(con);
-		}
-	
-	
 	}
 
+	public List<EventDisplayBEAN> eventDisplay() throws SQLException {
+		try (Connection con = ConnectionDAO.getConnection();
+				PreparedStatement statement = con.prepareStatement(
+						"SELECT evnt_Id,title,evnt_Pic,org_dat_time,description,date_time,flag " +
+								"FROM event ORDER BY date_time DESC, evnt_Id DESC");
+				ResultSet rs = statement.executeQuery()) {
+			List<EventDisplayBEAN> events = new ArrayList<>();
+			while (rs.next()) {
+				EventDisplayBEAN event = new EventDisplayBEAN();
+				event.setEvent_id(rs.getInt("evnt_Id"));
+				event.setTitle(rs.getString("title"));
+				event.setPic_path(rs.getString("evnt_Pic"));
+				event.setOrg_date(rs.getTimestamp("org_dat_time"));
+				event.setDescription(rs.getString("description"));
+				event.setPosteddate(rs.getTimestamp("date_time"));
+				event.setFlag(rs.getInt("flag"));
+				events.add(event);
+			}
+			return events;
+		}
+	}
 
-	
+	public void eventVisibilityON(int e_id) throws SQLException {
+		setEventVisibility(e_id, 1);
+	}
+
+	public void eventVisibilityOFF(int e_id) throws SQLException {
+		setEventVisibility(e_id, 0);
+	}
+
+	private void setEventVisibility(int eventId, int visible) throws SQLException {
+		try (Connection con = ConnectionDAO.getConnection();
+				PreparedStatement statement = con.prepareStatement("update event set flag=? where evnt_Id=?")) {
+			statement.setInt(1, visible);
+			statement.setInt(2, eventId);
+			statement.executeUpdate();
+		}
+	}
+
 }

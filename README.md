@@ -1,6 +1,6 @@
 # Alumni Network
 
-Alumni Network is being migrated from a Java Servlet/JSP application to Spring Boot 4 and Thymeleaf in incremental phases. The first migrated flow includes the landing page, login/logout, registration, and registration email verification. Other servlet-backed pages are not yet part of the Spring Boot application.
+Alumni Network is being migrated from a Java Servlet/JSP application to Spring Boot 4 and Thymeleaf in incremental phases. Migrated flows currently include public authentication, selected member and moderator workflows, and administrator queues and news/events. See the migration tracker for remaining work.
 
 ## Requirements
 
@@ -19,13 +19,14 @@ export DB_USERNAME=alumni_local
 export DB_PASSWORD=alumni-local-only
 ```
 
-The compose service mounts `src/database/aumninw.sql` and then applies `database/migrations/001-phase1-email-verification.sql` on first initialization. Its development credentials are local-only; override them with `MYSQL_ROOT_PASSWORD`, `DB_USERNAME`, and `DB_PASSWORD` when needed. To discard and restore this disposable database, run `docker compose down -v` followed by `docker compose up -d database`.
+The compose service mounts `src/database/aumninw.sql` and then applies the local email-verification and event-visibility compatibility patches on first initialization. Its development credentials are local-only; override them with `MYSQL_ROOT_PASSWORD`, `DB_USERNAME`, and `DB_PASSWORD` when needed. To discard and restore this disposable database, run `docker compose down -v` followed by `docker compose up -d database`.
 
 For an already installed local MySQL or MariaDB, restore and patch a fresh local schema manually:
 
 ```sh
 mysql -u root -p < src/database/aumninw.sql
 mysql -u root -p aumninw < database/migrations/001-phase1-email-verification.sql
+mysql -u root -p aumninw < database/migrations/002-phase3-event-visibility.sql
 mysql -u root -p -e "CREATE USER IF NOT EXISTS 'alumni_local'@'localhost' IDENTIFIED BY 'choose-a-local-password'; GRANT ALL PRIVILEGES ON aumninw.* TO 'alumni_local'@'localhost';"
 export DB_URL=jdbc:mysql://127.0.0.1:3306/aumninw
 export DB_USERNAME=alumni_local
@@ -38,7 +39,7 @@ Registration verification sends mail through Spring Boot's `JavaMailSender`. Con
 
 Profile photos are stored outside the executable JAR. Set `PROFILE_UPLOAD_DIR` to a persistent writable directory in deployments; it defaults to `uploads/profile` relative to the application working directory. Uploaded photos must be valid JPEG or PNG images and are limited to 5 MB.
 
-Gallery images use the same on-disk storage model. Set `GALLERY_UPLOAD_DIR` to a persistent writable directory; it defaults to `uploads/gallery` relative to the application working directory.
+Gallery images and event posters use persistent on-disk storage. Set `GALLERY_UPLOAD_DIR` and `EVENT_UPLOAD_DIR` to writable directories; they default to `uploads/gallery` and `uploads/events` relative to the application working directory. Both image types must be valid JPEG or PNG and are limited to 5 MB.
 
 Run the application with:
 
@@ -50,4 +51,4 @@ The packaged application can be built with `mvn package` and started with `java 
 
 ## Migration status
 
-The legacy source is still under `src/com/alumni` and `WebContent`. Existing business objects and JDBC DAOs remain in use. Legacy servlet classes and JSP files are retained as migration references but are excluded from the Spring Boot runtime; the current Thymeleaf views are under `src/main/resources/templates`, and the existing static assets are packaged from `WebContent`. The restore migration adds the email verification table and fields expected by the current registration DAO, which are missing from the historical SQL dump.
+The legacy source is still under `src/com/alumni` and `WebContent`. Existing business objects and JDBC DAOs remain in use. Legacy servlet classes and JSP files are retained as migration references but are excluded from the Spring Boot runtime; the current Thymeleaf views are under `src/main/resources/templates`, and the existing static assets are packaged from `WebContent`. The restore migrations add the email verification fields expected by registration and the event visibility flag expected by event administration, both missing from the historical SQL dump. These are local compatibility patches; apply the equivalent event visibility schema migration in production before enabling the event visibility controls there.

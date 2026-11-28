@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage events | Alumni Network</title>
+</head>
+<body>
+<header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
+<main>
+    <h2>Events</h2>
+    <p th:if="${param.notice != null}" th:text="|Event ${param.notice[0]}|">Event updated</p>
+    <p><a th:href="@{/admin/events/new}">Create event</a></p>
+    <p th:if="${events.isEmpty()}">No events.</p>
+    <table th:if="${!events.isEmpty()}">
+        <thead><tr><th>Poster</th><th>Title</th><th>Organized date</th><th>Description</th><th>Posted</th><th>Visibility</th><th>Actions</th></tr></thead>
+        <tbody>
+        <tr th:each="event : ${events}">
+            <td><img th:if="${event.pic_path != null}" th:src="@{${event.pic_path}}" th:alt="|Poster for ${event.title}|" width="120"></td>
+            <td th:text="${event.title}">Title</td>
+            <td th:text="${event.org_date == null ? '' : #dates.format(event.org_date, 'yyyy-MM-dd')}">Date</td>
+            <td th:text="${event.description}">Description</td>
+            <td th:text="${event.posteddate == null ? '' : #dates.format(event.posteddate, 'yyyy-MM-dd HH:mm')}">Posted</td>
+            <td th:text="${event.flag == 1 ? 'Shown' : 'Hidden'}">Shown</td>
+            <td>
+                <form th:action="@{/admin/events/{id}/visibility(id=${event.event_id})}" method="post">
+                    <input type="hidden" name="visible" th:value="${event.flag == 1 ? 0 : 1}">
+                    <button type="submit" th:text="${event.flag == 1 ? 'Hide' : 'Show'}">Hide</button>
+                </form>
+                <form th:action="@{/admin/events/{id}/delete(id=${event.event_id})}" method="post">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
