@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="memberNav" aria-label="Member navigation">
+    <a th:href="@{/}">Home</a>
+    <a th:href="@{/profileSERVLET}">My profile</a>
+    <a th:href="@{/members}">Find members</a>
+    <a th:href="@{/forum}">Forum</a>
+    <a th:href="@{/messages}">Messages</a>
+    <a th:href="@{/document-request}">Document request</a>
+    <a th:href="@{/gallery}">Gallery</a>
+    <a th:if="${session.loginBEAN != null and session.loginBEAN.role == 1}"
+       th:href="@{/moderation/document-requests}">Document queue</a>
+    <a th:if="${session.loginBEAN != null and session.loginBEAN.role == 1}"
+       th:href="@{/moderation/user-requests}">User requests</a>
+    <a th:if="${session.loginBEAN != null and session.loginBEAN.role == 1}"
+       th:href="@{/moderation/moderator-requests}">Moderator votes</a>
+    <a th:if="${session.loginBEAN != null and session.loginBEAN.role == 1}"
+       th:href="@{/moderation/reported-users}">Reported users</a>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Log out</button>
+    </form>
+</nav>
+</body>
+</html>

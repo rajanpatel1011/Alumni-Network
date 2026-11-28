@@ -4,7 +4,9 @@ import java.sql.SQLException;
 
 import com.alumni.beans.RepotUserBEAN;
 import com.alumni.dao.StudentDAO;
+import org.springframework.stereotype.Service;
 
+@Service
 public class StudentBO {
 
 	public void reportStudent(RepotUserBEAN bean) throws SQLException {

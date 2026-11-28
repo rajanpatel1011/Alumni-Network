@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>User requests</title></head>
+<body>
+<header th:replace="~{fragments/member-layout :: memberHeader}"></header>
+<main>
+    <h1>User requests</h1>
+    <p th:if="${userRequests.isEmpty()}">No user requests.</p>
+    <table th:if="${!userRequests.isEmpty()}">
+        <thead><tr><th>Name</th><th>Enrollment</th><th>Email</th><th>Branch</th><th>Pass-out year</th><th>Decision</th></tr></thead>
+        <tbody>
+        <tr th:each="request : ${userRequests}">
+            <td th:text="|${request.f_name} ${request.l_name}|">Name</td>
+            <td th:text="${request.enr_no}">Enrollment</td>
+            <td th:text="${request.email_id}">Email</td>
+            <td th:text="${request.b_name}">Branch</td>
+            <td th:text="${request.p_year}">Year</td>
+            <td>
+                <form th:action="@{/moderation/user-requests/{id}(id=${request.tempUID})}" method="post">
+                    <button type="submit" name="decision" value="accept">Accept</button>
+                    <button type="submit" name="decision" value="reject">Reject</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{fragments/member-layout :: memberFooter}"></footer>
+</body>
+</html>

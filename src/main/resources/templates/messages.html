@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Messages | Alumni Network</title>
+</head>
+<body>
+<header th:replace="~{fragments/member-layout :: memberHeader}"></header>
+<main>
+    <h2>Private messages</h2>
+
+    <section aria-labelledby="send-message-heading">
+        <h3 id="send-message-heading">New message</h3>
+        <form th:action="@{/messages/send}" method="post">
+            <label for="recipientId">Recipient</label>
+            <select id="recipientId" name="recipientId" required>
+                <option value="">Select member</option>
+                <option th:each="recipient : ${recipients}"
+                        th:value="${recipient.mId}"
+                        th:text="|${recipient.fname} ${recipient.lname}|">Member</option>
+            </select>
+
+            <label for="message">Message</label>
+            <textarea id="message" name="message" maxlength="100" required></textarea>
+            <button type="submit">Send</button>
+        </form>
+    </section>
+
+    <section aria-labelledby="received-messages-heading">
+        <h3 id="received-messages-heading">Received messages</h3>
+        <p th:if="${messages.isEmpty()}">No private messages.</p>
+        <table th:if="${!messages.isEmpty()}">
+            <thead>
+            <tr>
+                <th>No.</th>
+                <th>Sender</th>
+                <th>Message</th>
+                <th>Date</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="message, index : ${messages}">
+                <td th:text="${index.count}">1</td>
+                <td>
+                    <a th:href="@{/StudentSERVLET(id=${message.creator_id})}"
+                       th:text="|${message.f_name} ${message.l_name}|">Sender</a>
+                </td>
+                <td th:text="${message.disription}">Message</td>
+                <td th:text="${#dates.format(message.date_time, 'dd-MMM-yyyy')}">Date</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<footer th:replace="~{fragments/member-layout :: memberFooter}"></footer>
+</body>
+</html>

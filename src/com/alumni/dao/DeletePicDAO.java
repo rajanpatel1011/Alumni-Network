@@ -8,6 +8,28 @@ import java.sql.SQLException;
 import com.alumni.beans.PhotoUploadBean;
 
 public class DeletePicDAO {
+	public int deleteOwnedPhoto(int photoId, int memberId) throws SQLException {
+		Connection con = null;
+		try {
+			con = ConnectionDAO.getConnection();
+			PreparedStatement owner = con.prepareStatement(
+					"select p.picture_loc from photos p "
+					+ "join album a on a.a_Id=p.a_Id "
+					+ "where p.ph_Id=? and a.uplodr_Id=?");
+			owner.setInt(1, photoId);
+			owner.setInt(2, memberId);
+			ResultSet result = owner.executeQuery();
+			if (!result.next()) {
+				return 0;
+			}
+			PreparedStatement photo = con.prepareStatement(
+					"delete from photos where ph_Id=?");
+			photo.setInt(1, photoId);
+			return photo.executeUpdate();
+		} finally {
+			ConnectionDAO.closeConnection(con);
+		}
+	}
 
 	public String selectPhoto(PhotoUploadBean bean) throws SQLException {
 		Connection con = null;

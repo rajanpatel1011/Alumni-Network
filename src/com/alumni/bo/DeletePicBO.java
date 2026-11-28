@@ -4,8 +4,13 @@ import java.sql.SQLException;
 
 import com.alumni.dao.DeletePicDAO;
 import com.alumni.beans.PhotoUploadBean;
+import org.springframework.stereotype.Service;
 
+@Service
 public class DeletePicBO {
+	public int deleteOwnedPhoto(int photoId, int memberId) throws SQLException {
+		return new DeletePicDAO().deleteOwnedPhoto(photoId, memberId);
+	}
 
 	public void deletePhoto(PhotoUploadBean bean) throws SQLException {
 		DeletePicDAO dao = new DeletePicDAO();

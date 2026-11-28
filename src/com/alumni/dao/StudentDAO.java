@@ -31,13 +31,15 @@ public class StudentDAO {
 		try {
 			con = ConnectionDAO.getConnection();
 			PreparedStatement ps = con
-					.prepareStatement("SELECT count(Repoter_UId) FROM repoted_users where Repoted_UId=?;");
+					.prepareStatement("SELECT count(Repoter_UId) FROM repoted_users "
+							+ "where Repoted_UId=? and Repoter_UId=?;");
 			ps.setInt(1, bean.getReportedId());
+			ps.setInt(2, bean.getReporterId());
 			ResultSet rs = ps.executeQuery();
 			if (rs.next()) {
 				return rs.getInt(1);
 			} else {
-				return (Integer) null;
+				return 0;
 			}
 		}
 
@@ -58,7 +60,7 @@ public class StudentDAO {
 			if (rs.next()) {
 				return rs.getInt(1);
 			} else {
-				return (Integer) null;
+				return 0;
 			}
 		}
 

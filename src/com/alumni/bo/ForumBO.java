@@ -6,7 +6,9 @@ import java.util.List;
 
 import com.alumni.beans.ForumBean;
 import com.alumni.dao.ForumDAO;
+import org.springframework.stereotype.Service;
 
+@Service
 public class ForumBO {
 
 	public List<ForumBean> forum(int batch_id, int passout_id, int m_Id)
@@ -30,11 +32,8 @@ public class ForumBO {
 		return fb;
 	}
 
-	public void forumDelete(int forum_id, int member_id) throws ClassNotFoundException, SQLException {
-		System.out.print("In forumDelete");
-		ForumDAO fdao = new ForumDAO();
-		fdao.forumDelete(forum_id, member_id);
-
+	public int forumDelete(int forum_id, int member_id) throws ClassNotFoundException, SQLException {
+		return new ForumDAO().forumDelete(forum_id, member_id);
 	}
 
 	public void FavForum(int f_Id, int m_id) throws SQLException {

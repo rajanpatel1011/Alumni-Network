@@ -4,7 +4,9 @@ import java.sql.SQLException;
 import java.util.List;
 import com.alumni.beans.ModeratorRequestBean;
 import com.alumni.dao.ModeratorRequestDAO;
+import org.springframework.stereotype.Service;
 
+@Service
 public class ModerratorRequestBO {
 
 	public List<ModeratorRequestBean> DisplayModRequest() throws ClassNotFoundException, SQLException {

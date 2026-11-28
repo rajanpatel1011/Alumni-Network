@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gallery | Alumni Network</title>
+</head>
+<body>
+<header th:replace="~{fragments/member-layout :: memberHeader}"></header>
+<main>
+    <h2>Gallery</h2>
+
+    <section aria-labelledby="new-album-heading">
+        <h3 id="new-album-heading">New album</h3>
+        <form th:action="@{/gallery/albums}" method="post" enctype="multipart/form-data">
+            <label for="albumName">Album name</label>
+            <input id="albumName" name="albumName" type="text" maxlength="45" required>
+
+            <label for="permission">Permission</label>
+            <select id="permission" name="permission" required>
+                <option value="">Select visibility</option>
+                <option value="1">Public</option>
+                <option value="2">Batch</option>
+                <option value="3">Year</option>
+                <option value="4">Branch</option>
+            </select>
+
+            <label for="caption">Caption</label>
+            <input id="caption" name="caption" type="text" maxlength="200" required>
+
+            <label for="takenDate">Taken date</label>
+            <input id="takenDate" name="takenDate" type="date" required>
+
+            <label for="details">Details</label>
+            <textarea id="details" name="details" maxlength="45"></textarea>
+
+            <label for="image">Album image</label>
+            <input id="image" name="image" type="file" accept="image/jpeg,image/png" required>
+            <button type="submit">Create album</button>
+        </form>
+    </section>
+
+    <section aria-labelledby="albums-heading">
+        <h3 id="albums-heading">Albums</h3>
+        <p th:if="${albums.isEmpty()}">No albums are available.</p>
+        <article th:each="album : ${albums}">
+            <a th:href="@{/gallery/albums/{id}(id=${album.a_id})}">
+                <img th:src="@{${album.upload_pic}}" th:alt="${album.album_name}" width="270" height="192">
+                <h4 th:text="${album.album_name}">Album name</h4>
+            </a>
+            <p th:text="|${album.permissionName} - ${album.caption}|">Album details</p>
+            <form th:if="${album.m_id == currentMemberId}"
+                  th:action="@{/gallery/albums/{id}/delete(id=${album.a_id})}"
+                  method="post">
+                <button type="submit">Delete album</button>
+            </form>
+        </article>
+    </section>
+</main>
+<footer th:replace="~{fragments/member-layout :: memberFooter}"></footer>
+</body>
+</html>

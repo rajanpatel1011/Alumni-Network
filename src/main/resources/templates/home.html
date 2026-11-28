@@ -21,7 +21,7 @@
         <p>Stay connected with your classmates and the CGPIT alumni community.</p>
         <div th:if="${session.loginBEAN != null}">
             <p>Signed in as <strong th:text="${session.loginBEAN.userName}">alumnus</strong>.</p>
-            <form th:action="@{/logout}" method="post"><button type="submit">Log out</button></form>
+            <div th:replace="~{fragments/member-nav :: memberNav}"></div>
         </div>
         <div th:unless="${session.loginBEAN != null}">
             <a th:href="@{/signup}">Create an alumni account</a>

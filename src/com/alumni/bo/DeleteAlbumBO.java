@@ -5,8 +5,13 @@ import java.util.List;
 
 import com.alumni.beans.DeleteAlbumBEAN;
 import com.alumni.dao.DeleteAlbumDAO;
+import org.springframework.stereotype.Service;
 
+@Service
 public class DeleteAlbumBO {
+	public int deleteOwnedAlbum(int albumId, int memberId) throws SQLException {
+		return new DeleteAlbumDAO().deleteOwnedAlbum(albumId, memberId);
+	}
 	public List<DeleteAlbumBEAN> DeleteAlbum(DeleteAlbumBEAN bean) throws ClassNotFoundException, SQLException {
 
 		DeleteAlbumDAO DAO = new DeleteAlbumDAO();

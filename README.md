@@ -36,6 +36,10 @@ Replace the example password with a local-only value. If the `alumni_local` acco
 
 Registration verification sends mail through Spring Boot's `JavaMailSender`. Configure `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, and `EMAIL_FROM` in the environment. The sender defaults to `SPRING_MAIL_USERNAME`; email delivery fails explicitly when the sender address or mail service is unavailable. These settings are needed only to exercise actual email delivery.
 
+Profile photos are stored outside the executable JAR. Set `PROFILE_UPLOAD_DIR` to a persistent writable directory in deployments; it defaults to `uploads/profile` relative to the application working directory. Uploaded photos must be valid JPEG or PNG images and are limited to 5 MB.
+
+Gallery images use the same on-disk storage model. Set `GALLERY_UPLOAD_DIR` to a persistent writable directory; it defaults to `uploads/gallery` relative to the application working directory.
+
 Run the application with:
 
 ```sh

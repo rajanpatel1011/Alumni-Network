@@ -4,7 +4,9 @@ import java.sql.SQLException;
 
 import com.alumni.beans.sendRequestToBecomeModbeans;
 import com.alumni.dao.SendRequestTobecomeModDAO;
+import org.springframework.stereotype.Service;
 
+@Service
 public class SendRequestTobecomeModBO {
 
 	public void sendRequestToBecomeMod(sendRequestToBecomeModbeans bean) throws SQLException {

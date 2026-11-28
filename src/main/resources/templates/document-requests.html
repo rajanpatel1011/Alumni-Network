@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Document requests</title></head>
+<body>
+<header th:replace="~{fragments/member-layout :: memberHeader}"></header>
+<main>
+    <h1>Document requests</h1>
+    <p th:if="${documentRequests.isEmpty()}">No document requests.</p>
+    <table th:if="${!documentRequests.isEmpty()}">
+        <thead><tr><th>Name</th><th>Enrollment</th><th>Subject</th><th>Message</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        <tr th:each="request : ${documentRequests}">
+            <td th:text="${request.senderName}">Name</td>
+            <td th:text="${request.enrollNo}">Enrollment</td>
+            <td th:text="${request.subject}">Subject</td>
+            <td th:text="${request.data}">Message</td>
+            <td th:text="${#dates.format(request.date, 'dd-MMM-yyyy')}">Date</td>
+            <td th:text="${request.status == 1 ? 'Pending' : 'Ready'}">Pending</td>
+            <td>
+                <form th:action="@{/moderation/document-requests/{id}/status(id=${request.doc_Id})}" method="post">
+                    <input type="hidden" name="status" th:value="${request.status == 1 ? 'ready' : 'pending'}">
+                    <button type="submit" th:text="${request.status == 1 ? 'Mark ready' : 'Mark pending'}">Update</button>
+                </form>
+                <form th:action="@{/moderation/document-requests/{id}/delete(id=${request.doc_Id})}" method="post">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{fragments/member-layout :: memberFooter}"></footer>
+</body>
+</html>

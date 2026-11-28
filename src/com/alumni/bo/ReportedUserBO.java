@@ -5,7 +5,9 @@ import java.util.List;
 
 import com.alumni.beans.ReportedUserBEAN;
 import com.alumni.dao.ReportedUserDAO;
+import org.springframework.stereotype.Service;
 
+@Service
 public class ReportedUserBO {
 
 	public List<ReportedUserBEAN> reportedUserViewBO(int batch_id, int passout_id)
@@ -19,8 +21,12 @@ public class ReportedUserBO {
 	}
 
 	public void reportedUserWarnBO(int reported_User_Id) throws ClassNotFoundException, SQLException {
-		ReportedUserDAO rudao = new ReportedUserDAO();
-		rudao.reportedUserWarn(reported_User_Id);
+		throw new UnsupportedOperationException("Use warning text overload.");
+	}
+
+	public void reportedUserWarnBO(int reportedUserId, String warning)
+			throws ClassNotFoundException, SQLException {
+		new ReportedUserDAO().reportedUserWarn(reportedUserId, warning);
 	}
 
 }

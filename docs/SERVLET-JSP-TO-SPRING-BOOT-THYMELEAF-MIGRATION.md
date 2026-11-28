@@ -5,7 +5,7 @@
 This specification is the source of truth for tracking the application's migration from Java Servlets and JSP to Spring Boot 4 and Thymeleaf. Update its checkboxes and inventory whenever migration work is completed, deferred, or found to be unnecessary.
 
 - **Overall status:** In progress
-- **Current phase:** Foundation and public/authentication flows
+- **Current phase:** Phase 3 — moderator and administration workflows
 - **Production database migration:** Explicitly deferred to a later project phase; a local-only compatibility patch supplies registration verification columns missing from the historical restore dump.
 - **Legacy system baseline:** 63 annotated servlet endpoints and 46 JSP pages under `WebContent`
 
@@ -56,6 +56,7 @@ Record future database work separately after the application migration is stable
 ### Known migration gaps
 
 - [ ] Most authenticated member, moderator, and admin workflows are not migrated; their JSPs and servlets are excluded from the Boot runtime.
+- [ ] Phase 2 has started with authenticated member profile display and core personal/contact profile updates; education, job blocks, photo upload, password changes, and remaining member/community workflows are still pending.
 - [ ] The JSP inventory below is retained in `WebContent` as source/reference; it is not a set of runnable Boot views.
 - [ ] Automated controller/template coverage does not replace JDBC integration and end-to-end tests.
 - [ ] Validate the complete legacy registration lifecycle and exact account approval/activation behavior before declaring signup fully migrated.
@@ -74,7 +75,7 @@ Record future database work separately after the application migration is stable
 - Do not include unrelated workspace files or local IDE settings in a phase commit.
 - If a phase is incomplete, blocked, or fails verification, record that status here and do not describe it as a completed migration checkpoint.
 
-The initial Spring Boot foundation and public/authentication work is the first repository checkpoint. Automated tests and local database/SMTP verification are complete for the implemented flows. Phase 1 remains in progress until the complete legacy registration approval/activation behavior is confirmed and delivery through the deployment mail provider is verified.
+The initial Spring Boot foundation and public/authentication work is the first repository checkpoint. Automated tests and local database/SMTP verification are complete for the implemented flows. Phase 1 remains in progress until the complete legacy registration approval/activation behavior is confirmed and delivery through the deployment mail provider is verified. Phase 2 is now active; profile display is the first migrated member workflow.
 
 ### Phase 1 — Runtime and public/authentication foundation
 
@@ -90,14 +91,20 @@ The initial Spring Boot foundation and public/authentication work is the first r
 
 ### Phase 2 — Member and community workflows
 
-- [ ] Inventory and migrate profile display/edit/update and student/member views.
-- [ ] Migrate member search and member directory.
-- [ ] Migrate forum listing, creation, deletion, favorites, comments, likes, and comment deletion.
-- [ ] Migrate messaging.
-- [ ] Migrate jobs and profile job blocks.
-- [ ] Migrate photo upload/display, gallery albums, image viewer, and album/photo deletion.
-- [ ] Migrate document requests, user requests, moderator requests, and reporting/warnings.
-- [ ] Replace member-facing JSP includes with shared Thymeleaf fragments.
+- [x] Inventory and migrate authenticated profile display and student/member profile views.
+- [x] Add MVC coverage for anonymous access, self/member profiles, missing profiles, and database failures.
+- [x] Migrate core personal/contact profile editing and updates without accepting a member ID or changing password/photo fields.
+- [x] Added authenticated member search with a Thymeleaf results page and legacy `/SearchMembersSERVLET` route compatibility.
+- [x] Migrate member directory browsing and filtering by branch and pass-out year.
+- [x] Started education and selected-hobbies editing with authenticated Spring MVC updates and legacy route compatibility.
+- [x] Migrate authenticated add, edit, and delete operations for profile job blocks.
+- [x] Migrate authenticated profile-photo upload and password-change editing.
+- [x] Migrate forum listing, creation, deletion, favorites, comments, likes, and comment deletion.
+- [x] Migrate messaging with authenticated inbox display, recipient selection, message sending, and `/MsgSERVLET` compatibility.
+- [x] Migrate member document requests, moderator-role requests, and member reporting/community actions.
+- [x] Migrate photo upload/display, gallery albums, image viewer, and owner-scoped album/photo deletion.
+- [x] Migrate document requests, user requests, moderator requests, and reporting/warnings.
+- [x] Replace member-facing JSP includes with shared Thymeleaf header, navigation, and footer fragments.
 
 ### Phase 3 — Moderator and administration workflows
 
@@ -244,3 +251,17 @@ The entries below are legacy `@WebServlet` mappings, grouped by source package. 
 | 2026-11-25 | Added local MariaDB restore/verification schema setup and moved verification email delivery to configurable Spring Mail. |
 | 2026-11-25 | Updated progress after `mvn clean verify`: all 12 automated MVC and mail-service tests pass; live database and mail transport checks remain blocked on local services/configuration. |
 | 2026-11-28 | Restored the local database and verified login, session behavior, registration options, SMTP capture, code verification, and persisted verification flags; fixed cookie-only session tracking and documented manual MySQL setup. |
+| 2026-11-28 | Started Phase 2 by migrating authenticated self/member profile display with Thymeleaf, legacy route compatibility, and MVC coverage; profile editing remains pending. |
+| 2026-11-28 | Added authenticated core profile editing for personal/contact details, experience summary, skills, and other interests; server validation and tests cover unauthorized, invalid, and successful updates. Education, job blocks, photo, and password editing remain pending. |
+| 2026-11-28 | Added authenticated name-based member search with scope filters, a Thymeleaf results page, legacy `/SearchMembersSERVLET` compatibility, and parameterized DAO queries. |
+| 2026-11-28 | Extended authenticated profile editing to highest-degree, institution, other education, and selected-hobby fields with transactional persistence and validation. |
+| 2026-11-28 | Added member directory browsing and branch/pass-out-year filtering to the migrated member search workflow. |
+| 2026-11-28 | Migrated authenticated add, update, and delete operations for profile job blocks, with owner-scoped DAO mutations and legacy `/AddJobInProfile` and `/DeleteJobBlockSERVLET` route compatibility. |
+| 2026-11-28 | Added authenticated profile photo upload with image-content validation and configurable persistent storage, plus password-change editing that preserves the existing login database contract. |
+| 2026-11-28 | Migrated authenticated forum listing and Thymeleaf rendering, plus post/comment creation and deletion, favorites, likes, and legacy route aliases with member-owner authorization. |
+| 2026-11-28 | Migrated authenticated private messaging with an inbox view, member recipient selection, sending, and legacy `/MsgSERVLET` route compatibility. |
+| 2026-11-28 | Migrated member document requests, moderator-role requests, and member reporting with authenticated owner-scoped controller routes and Thymeleaf forms. |
+| 2026-11-28 | Migrated gallery albums, image upload/display, image-viewer album pages, and owner-scoped album/photo deletion with JPEG/PNG validation and legacy route compatibility. |
+| 2026-11-28 | Migrated moderator document-request, user-registration, moderator-voting, and reported-user warning queues with role checks and Thymeleaf views. |
+| 2026-11-28 | Replaced duplicated member-facing page headers and footers with shared Thymeleaf member-layout fragments, including moderator navigation links. |
+| 2026-11-28 | Completed the Phase 2 member/community migration checkpoint and moved current implementation work to Phase 3: moderator and administration workflows. |

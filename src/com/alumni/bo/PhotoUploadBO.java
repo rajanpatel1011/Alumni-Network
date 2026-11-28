@@ -4,14 +4,13 @@ import java.sql.SQLException;
 import java.util.List;
 import com.alumni.beans.PhotoUploadBean;
 import com.alumni.dao.PhotoUploadDAO;
+import org.springframework.stereotype.Service;
 
+@Service
 public class PhotoUploadBO {
 
-	public void PhotoUpload(PhotoUploadBean bean) {
-
-		PhotoUploadDAO DAO = new PhotoUploadDAO();
-		DAO.uploadAlbum(bean);
-
+	public int PhotoUpload(PhotoUploadBean bean) throws SQLException {
+		return new PhotoUploadDAO().uploadAlbum(bean);
 	}
 
 	public List<PhotoUploadBean> view(int p_id, int b_id, int a_id) throws ClassNotFoundException, SQLException

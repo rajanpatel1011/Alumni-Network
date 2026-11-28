@@ -11,6 +11,32 @@ import com.alumni.beans.DeleteAlbumBEAN;
 
 public class DeleteAlbumDAO {
 
+	public int deleteOwnedAlbum(int albumId, int memberId) throws SQLException {
+		Connection con = null;
+		try {
+			con = ConnectionDAO.getConnection();
+			PreparedStatement owner = con.prepareStatement(
+					"select upload_pic from album where a_Id=? and uplodr_Id=?");
+			owner.setInt(1, albumId);
+			owner.setInt(2, memberId);
+			ResultSet result = owner.executeQuery();
+			if (!result.next()) {
+				return 0;
+			}
+
+			PreparedStatement photos = con.prepareStatement("delete from photos where a_Id=?");
+			photos.setInt(1, albumId);
+			photos.executeUpdate();
+			PreparedStatement album = con.prepareStatement(
+					"delete from album where a_Id=? and uplodr_Id=?");
+			album.setInt(1, albumId);
+			album.setInt(2, memberId);
+			return album.executeUpdate();
+		} finally {
+			ConnectionDAO.closeConnection(con);
+		}
+	}
+
 	public List<DeleteAlbumBEAN> deleteAlbum(DeleteAlbumBEAN bean)
 			throws ClassNotFoundException, SQLException /*
 														 * Method to display List of all available users data in

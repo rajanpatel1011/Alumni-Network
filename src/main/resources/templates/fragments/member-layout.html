@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="memberHeader">
+    <h1>Alumni Network</h1>
+    <div th:replace="~{fragments/member-nav :: memberNav}"></div>
+</header>
+
+<footer th:fragment="memberFooter">
+    <p>&copy; C.G. Patel Institute of Technology Alumni Network</p>
+</footer>
+</body>
+</html>

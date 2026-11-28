@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Album | Alumni Network</title>
+</head>
+<body>
+<header th:replace="~{fragments/member-layout :: memberHeader}"></header>
+<main>
+    <h2>Album photos</h2>
+    <a th:href="@{/gallery}">Back to gallery</a>
+
+    <section th:if="${albumOwnerId == currentMemberId}" aria-labelledby="upload-photo-heading">
+        <h3 id="upload-photo-heading">Upload photo</h3>
+        <form th:action="@{/gallery/albums/{id}/photos(id=${albumId})}"
+              method="post" enctype="multipart/form-data">
+            <label for="title">Picture title</label>
+            <input id="title" name="title" type="text" maxlength="45" required>
+
+            <label for="permission">Permission</label>
+            <select id="permission" name="permission" required>
+                <option value="">Select visibility</option>
+                <option value="1">Public</option>
+                <option value="2">Batch</option>
+                <option value="3">Year</option>
+                <option value="4">Branch</option>
+            </select>
+
+            <label for="caption">Caption</label>
+            <textarea id="caption" name="caption" maxlength="45" required></textarea>
+
+            <label for="takenDate">Taken date</label>
+            <input id="takenDate" name="takenDate" type="date" required>
+
+            <label for="image">Photo</label>
+            <input id="image" name="image" type="file" accept="image/jpeg,image/png" required>
+            <button type="submit">Upload photo</button>
+        </form>
+    </section>
+
+    <section aria-labelledby="photos-heading">
+        <h3 id="photos-heading">Photos</h3>
+        <p th:if="${photos.isEmpty()}">No photos are available.</p>
+        <article th:each="photo : ${photos}">
+            <a th:href="@{${photo.imagepath}}">
+                <img th:src="@{${photo.imagepath}}" th:alt="${photo.title}" width="270" height="192">
+            </a>
+            <h4 th:text="${photo.title}">Photo title</h4>
+            <p th:text="${photo.caption}">Caption</p>
+            <p th:text="|Uploaded by ${photo.f_name} ${photo.l_name}|">Uploader</p>
+            <form th:if="${photo.m_id == currentMemberId}"
+                  th:action="@{/gallery/photos/{id}/delete(id=${photo.photo_id})}"
+                  method="post">
+                <input type="hidden" name="albumId" th:value="${albumId}">
+                <button type="submit">Delete photo</button>
+            </form>
+        </article>
+    </section>
+</main>
+<footer th:replace="~{fragments/member-layout :: memberFooter}"></footer>
+</body>
+</html>

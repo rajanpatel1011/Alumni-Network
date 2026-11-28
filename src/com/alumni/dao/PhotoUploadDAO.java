@@ -12,28 +12,32 @@ import com.alumni.beans.PhotoUploadBean;
 
 public class PhotoUploadDAO {
 
-	public void uploadAlbum(PhotoUploadBean bean) {
+	public int uploadAlbum(PhotoUploadBean bean) throws SQLException {
 		Connection con = null;
 		try {
-			SimpleDateFormat formetter = new SimpleDateFormat("yyyy-mm-dd");
-			String newdate1 = formetter.format(bean.getTakendate());
 			con = ConnectionDAO.getConnection();
-			PreparedStatement st = con.prepareStatement("INSERT INTO photos values(?,?,?,?,?,?,?,?)");
-			st.setInt(1, 0);
-			System.out.println("in dao");
-			st.setInt(2, bean.getA_id());
-			st.setString(3, bean.getTitle());
-			st.setString(4, bean.getImagepath());
-			st.setInt(5, bean.getM_id());
-			st.setString(6, bean.getCaption());
-			st.setInt(7, bean.getPrivacy());
-			st.setString(8, newdate1);
-			st.executeUpdate();
-
-		} catch (Exception e) {
-			System.out.println(e);
+			PreparedStatement owner = con.prepareStatement(
+					"select 1 from album where a_Id=? and uplodr_Id=?");
+			owner.setInt(1, bean.getA_id());
+			owner.setInt(2, bean.getM_id());
+			if (!owner.executeQuery().next()) {
+				return 0;
+			}
+			PreparedStatement st = con.prepareStatement(
+					"insert into photos(a_Id,ph_title,picture_loc,creator_Id,catption,"
+					+ "perm_Id,creation_dttime,taken_dttime)"
+					+ " values(?,?,?,?,?,?,now(),?)");
+			st.setInt(1, bean.getA_id());
+			st.setString(2, bean.getTitle());
+			st.setString(3, bean.getImagepath());
+			st.setInt(4, bean.getM_id());
+			st.setString(5, bean.getCaption());
+			st.setInt(6, bean.getPrivacy());
+			st.setDate(7, new java.sql.Date(bean.getTakendate().getTime()));
+			return st.executeUpdate();
+		} finally {
+			ConnectionDAO.closeConnection(con);
 		}
-
 	}
 
 	public List<PhotoUploadBean> view(int p_id, int b_id, int a_id)
@@ -48,7 +52,15 @@ public class PhotoUploadDAO {
 		try {
 
 			con = ConnectionDAO.getConnection();
-			String s = "SELECT photos.*,members.f_name,members.l_name,permision.perm_Name FROM photos,members,permision,album where (photos.creator_Id=members.m_id) and (photos.perm_Id=permision.perm_Id) and (album.a_Id=photos.a_Id) and (photos.a_Id=?) and (( ((photos.perm_Id=1) or (photos.perm_Id=2) or (photos.perm_Id=3) or (photos.perm_Id=4)) and album.perm_Id=1) or ( ((photos.perm_Id=1) or (photos.perm_Id=2) or (photos.perm_Id=3)) and p_Id=? and b_Id=? and album.perm_id=2) or ( ((photos.perm_Id=1) or (photos.perm_Id=3)) and p_Id=? and album.perm_Id=3) or ( ((photos.perm_Id=1) or (photos.perm_Id=4)) and b_Id=? and album.perm_Id=4));";
+			String s = "select p.ph_Id,p.a_Id,p.ph_title,p.picture_loc,p.creator_Id,p.catption,"
+					+ "p.perm_Id,p.creation_dttime,p.taken_dttime,m.f_name,m.l_name,perm.perm_Name "
+					+ "from photos p "
+					+ "join members m on p.creator_Id=m.m_Id "
+					+ "join permision perm on p.perm_Id=perm.perm_Id "
+					+ "join album a on p.a_Id=a.a_Id "
+					+ "where p.a_Id=? "
+					+ "and (p.perm_Id=1 or (p.perm_Id=2 and m.p_Id=? and m.b_Id=?) "
+					+ "or (p.perm_Id=3 and m.p_Id=?) or (p.perm_Id=4 and m.b_Id=?))";
 			PreparedStatement ps1 = con.prepareStatement(s);
 			ps1.setInt(1, a_id);
 			ps1.setInt(2, p_id);
@@ -68,10 +80,10 @@ public class PhotoUploadDAO {
 					int m_id = rs.getInt(5);
 					String caption = rs.getString(6);
 					int P_id = rs.getInt(7);
-					Date date = rs.getDate(8);
-					String f_name = rs.getString(9);
-					String l_name = rs.getString(10);
-					String pername = rs.getString(11);
+					Date date = rs.getDate(9);
+					String f_name = rs.getString(10);
+					String l_name = rs.getString(11);
+					String pername = rs.getString(12);
 
 					ub.setA_id(a_id1);
 					ub.setM_id(m_id);

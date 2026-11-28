@@ -5,7 +5,9 @@ import java.util.List;
 
 import com.alumni.beans.PermisionDrpBEAN;
 import com.alumni.dao.PermisionDrpDAO;
+import org.springframework.stereotype.Service;
 
+@Service
 public class PermisionDrpBO {
 
 	public List<PermisionDrpBEAN> perm() throws ClassNotFoundException, SQLException {

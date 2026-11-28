@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Moderator requests</title></head>
+<body>
+<header th:replace="~{fragments/member-layout :: memberHeader}"></header>
+<main>
+    <h1>Moderator requests</h1>
+    <p th:if="${moderatorRequests.isEmpty()}">No moderator requests.</p>
+    <table th:if="${!moderatorRequests.isEmpty()}">
+        <thead><tr><th>Name</th><th>Email</th><th>Pass-out year</th><th>Votes</th><th>Decision</th></tr></thead>
+        <tbody>
+        <tr th:each="request : ${moderatorRequests}">
+            <td th:text="|${request.f_name} ${request.l_name}|">Name</td>
+            <td th:text="${request.email_Id}">Email</td>
+            <td th:text="${request.p_name}">Year</td>
+            <td th:text="|Slot 1: ${request.mod1_name ?: 'None'}; Slot 2: ${request.mod2_name ?: 'None'}|">Votes</td>
+            <td>
+                <form th:action="@{/moderation/moderator-requests/{id}(id=${request.r_Id})}" method="post">
+                    <select name="slot"><option value="1">Slot 1</option><option value="2">Slot 2</option></select>
+                    <button type="submit" name="decision" value="accept">Vote</button>
+                    <button type="submit" name="decision" value="reject">Reject</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{fragments/member-layout :: memberFooter}"></footer>
+</body>
+</html>

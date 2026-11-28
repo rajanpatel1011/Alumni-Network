@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Member profile | Alumni Network</title>
+    <link rel="stylesheet" th:href="@{/css/profile1.css}">
+</head>
+<body>
+<header th:replace="~{fragments/member-layout :: memberHeader}"></header>
+<main>
+    <p role="status" th:if="${notice != null}" th:text="${notice}"></p>
+    <article>
+        <header>
+            <img th:if="${profile.pic != null and !#strings.isEmpty(profile.pic)}"
+                 th:src="@{${profile.pic}}" alt="Profile photo" width="160" height="200">
+            <h2 th:text="|${profile.firstName ?: ''} ${profile.middleName ?: ''} ${profile.lastName ?: ''}|">Member name</h2>
+            <p th:text="${profile.userId}">Username</p>
+            <a th:if="${isOwner}" th:href="@{/profile/edit}">Edit profile</a>
+            <form th:if="${isOwner}" th:action="@{/moderator-request}" method="post">
+                <button type="submit">Request moderator role</button>
+            </form>
+            <form th:if="${!isOwner}" th:action="@{/members/report}" method="post">
+                <input type="hidden" name="reportedId" th:value="${profile.memberId}">
+                <label th:for="|report-${profile.memberId}|">Report this member</label>
+                <textarea th:id="|report-${profile.memberId}|"
+                          name="message" maxlength="500"></textarea>
+                <button type="submit">Submit report</button>
+            </form>
+        </header>
+
+        <section aria-labelledby="personal-details">
+            <h3 id="personal-details">Personal details</h3>
+            <dl>
+                <dt>Gender</dt>
+                <dd th:text="${profile.gender == 'm' ? 'Male' : (profile.gender == 'f' ? 'Female' : 'Not provided')}">Not provided</dd>
+                <dt>Date of birth</dt>
+                <dd th:text="${profile.dateAndBirth == null ? 'Not provided' : #dates.format(profile.dateAndBirth, 'dd-MM-yyyy')}">Not provided</dd>
+                <dt>Mobile</dt>
+                <dd th:text="${profile.mobileNumber ?: 'Not provided'}">Not provided</dd>
+                <dt>Email</dt>
+                <dd th:text="${profile.emailId ?: 'Not provided'}">Not provided</dd>
+                <dt>Address</dt>
+                <dd th:text="|${profile.addressLineOne ?: ''} ${profile.addressLineSecond ?: ''}|">Not provided</dd>
+            </dl>
+        </section>
+
+        <section aria-labelledby="education-details">
+            <h3 id="education-details">Education</h3>
+            <p th:if="${profile.education == null}">No education details provided.</p>
+            <dl th:if="${profile.education != null}">
+                <dt>Degree</dt><dd th:text="${profile.education.degree}">Degree</dd>
+                <dt>Field</dt><dd th:text="${profile.education.branch}">Field</dd>
+                <dt>Graduation year</dt><dd th:text="${profile.education.passOutYear}">Year</dd>
+                <dt>College</dt><dd th:text="${profile.education.collegeName}">College</dd>
+            </dl>
+            <dl th:if="${profile.othereducation != null}">
+                <dt>Other education</dt><dd th:text="${profile.othereducation.course}">Course</dd>
+                <dt>Year</dt><dd th:text="${profile.othereducation.passoutYear}">Year</dd>
+                <dt>Institution</dt><dd th:text="${profile.othereducation.collegeName}">Institution</dd>
+            </dl>
+        </section>
+
+        <section aria-labelledby="experience-details">
+            <h3 id="experience-details">Experience and skills</h3>
+            <p th:text="|Experience: ${profile.totalExprianceYear ?: '0'} years, ${profile.totalExprianceMonth ?: '0'} months|">Experience</p>
+            <p><strong>Key skills:</strong> <span th:text="${profile.keySkills ?: 'Not provided'}">Not provided</span></p>
+            <ul th:if="${profile.job != null and !profile.job.isEmpty()}">
+                <li th:each="job : ${profile.job}">
+                    <strong th:text="${job.jobType}">Role</strong>
+                    <span th:text="| — ${job.industryName ?: ''}, ${job.funcationArea ?: ''} (${job.startedMonth ?: ''} ${job.startedYear ?: ''}–${job.endedMonth ?: 'Present'} ${job.endedYear ?: ''})|">Job details</span>
+                </li>
+            </ul>
+            <p th:if="${profile.job == null or profile.job.isEmpty()}">No work experience provided.</p>
+        </section>
+
+        <section aria-labelledby="interests">
+            <h3 id="interests">Interests</h3>
+            <ul th:if="${profile.memhobbieshobbies != null and !profile.memhobbieshobbies.isEmpty()}">
+                <li th:each="hobby : ${profile.memhobbieshobbies}" th:text="${hobby.hobbieesname}">Interest</li>
+            </ul>
+            <p th:if="${profile.memhobbieshobbies == null or profile.memhobbieshobbies.isEmpty()}"
+               th:text="${profile.otherHobbies ?: 'No interests provided.'}">No interests provided.</p>
+        </section>
+    </article>
+</main>
+<footer th:replace="~{fragments/member-layout :: memberFooter}"></footer>
+</body>
+</html>

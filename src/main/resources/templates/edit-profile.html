@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit profile | Alumni Network</title>
+    <link rel="stylesheet" th:href="@{/css/profile1.css}">
+</head>
+<body>
+<header th:replace="~{fragments/member-layout :: memberHeader}"></header>
+<main>
+    <h2>Edit profile</h2>
+    <p role="alert" th:if="${error != null}" th:text="${error}"></p>
+    <p role="status" th:if="${profileActionNotice != null}" th:text="${profileActionNotice}"></p>
+    <form th:action="@{/profile/edit}" method="post">
+        <label for="firstName">First name</label>
+        <input id="firstName" name="firstName" type="text" maxlength="100" required th:value="${form.firstName}">
+
+        <label for="middleName">Middle name</label>
+        <input id="middleName" name="middleName" type="text" maxlength="100" th:value="${form.middleName}">
+
+        <label for="lastName">Last name</label>
+        <input id="lastName" name="lastName" type="text" maxlength="100" required th:value="${form.lastName}">
+
+        <label for="gender">Gender</label>
+        <select id="gender" name="gender" required>
+            <option value="m" th:selected="${form.gender == 'm'}">Male</option>
+            <option value="f" th:selected="${form.gender == 'f'}">Female</option>
+        </select>
+
+        <label for="emailId">Email</label>
+        <input id="emailId" name="emailId" type="email" maxlength="50" required th:value="${form.emailId}">
+
+        <label for="mobileNumber">Mobile</label>
+        <input id="mobileNumber" name="mobileNumber" type="tel" maxlength="15" required th:value="${form.mobileNumber}">
+
+        <label for="addressLineOne">Address line 1</label>
+        <input id="addressLineOne" name="addressLineOne" type="text" maxlength="45" required th:value="${form.addressLineOne}">
+
+        <label for="addressLineSecond">Address line 2</label>
+        <input id="addressLineSecond" name="addressLineSecond" type="text" maxlength="45" required th:value="${form.addressLineSecond}">
+
+        <label for="totalExprianceYear">Experience (years)</label>
+        <input id="totalExprianceYear" name="totalExprianceYear" type="number" min="0" max="99" required th:value="${form.totalExprianceYear}">
+
+        <label for="totalExprianceMonth">Experience (months)</label>
+        <input id="totalExprianceMonth" name="totalExprianceMonth" type="number" min="0" max="11" required th:value="${form.totalExprianceMonth}">
+
+        <label for="keySkills">Key skills</label>
+        <textarea id="keySkills" name="keySkills" maxlength="100" required th:text="${form.keySkills}"></textarea>
+
+        <label for="otherHobbies">Other interests</label>
+        <textarea id="otherHobbies" name="otherHobbies" maxlength="100" th:text="${form.otherHobbies}"></textarea>
+
+        <fieldset>
+            <legend>Education</legend>
+            <label for="degreeId">Highest degree</label>
+            <select id="degreeId" name="degreeId" required>
+                <option value="">Select a degree</option>
+                <option th:each="degree : ${degrees}"
+                        th:value="${degree.degreeId}"
+                        th:text="${degree.degree}"
+                        th:selected="${form.degreeId == degree.degreeId}">Degree</option>
+            </select>
+
+            <label for="collegeName">College or institution</label>
+            <input id="collegeName" name="collegeName" type="text" maxlength="50"
+                   th:value="${form.collegeName}" required>
+
+            <label for="otherCourse">Other course</label>
+            <input id="otherCourse" name="otherCourse" type="text" maxlength="50"
+                   th:value="${form.otherCourse}">
+
+            <label for="otherPassoutYear">Other course year</label>
+            <input id="otherPassoutYear" name="otherPassoutYear" type="text" maxlength="50"
+                   th:value="${form.otherPassoutYear}">
+
+            <label for="otherCollegeName">Other institution</label>
+            <input id="otherCollegeName" name="otherCollegeName" type="text" maxlength="50"
+                   th:value="${form.otherCollegeName}">
+        </fieldset>
+
+        <fieldset th:if="${hobbies != null}">
+            <legend>Selected hobbies</legend>
+            <label th:each="hobby : ${hobbies}">
+                <input type="checkbox" name="hobbyIds" th:value="${hobby.hid}"
+                       th:checked="${form.hobbyIds != null and form.hobbyIds.contains(hobby.hid)}">
+                <span th:text="${hobby.hobbieesname}">Hobby</span>
+            </label>
+        </fieldset>
+
+        <button type="submit">Save profile</button>
+        <a th:href="@{/profileSERVLET}">Cancel</a>
+    </form>
+
+    <section aria-labelledby="job-blocks">
+        <h3 id="job-blocks">Professional experience</h3>
+        <form th:action="@{/profile/jobs/add}" method="post">
+            <button type="submit">Add job block</button>
+        </form>
+
+        <article th:each="job : ${jobs}">
+            <form th:action="@{/profile/jobs/update}" method="post">
+                <input type="hidden" name="proId" th:value="${job.proId}">
+                <label>Job type
+                    <input name="jobType" type="text" maxlength="50" required th:value="${job.jobType}">
+                </label>
+                <label>Industry
+                    <input name="industryName" type="text" maxlength="45" required th:value="${job.industryName}">
+                </label>
+                <label>Functional area
+                    <input name="functionalArea" type="text" maxlength="50" required th:value="${job.funcationArea}">
+                </label>
+                <label>Start month
+                    <input name="startedMonth" type="text" maxlength="45" required th:value="${job.startedMonth}">
+                </label>
+                <label>Start year
+                    <input name="startedYear" type="text" maxlength="4" required th:value="${job.startedYear}">
+                </label>
+                <label>End month
+                    <input name="endedMonth" type="text" maxlength="45" th:value="${job.endedMonth}">
+                </label>
+                <label>End year
+                    <input name="endedYear" type="text" maxlength="4" th:value="${job.endedYear}">
+                </label>
+                <button type="submit">Save job block</button>
+            </form>
+            <form th:action="@{/profile/jobs/delete}" method="post">
+                <input type="hidden" name="proId" th:value="${job.proId}">
+                <button type="submit">Delete job block</button>
+            </form>
+        </article>
+    </section>
+
+    <section aria-labelledby="profile-photo">
+        <h3 id="profile-photo">Profile photo</h3>
+        <img th:if="${profilePhoto != null and !#strings.isEmpty(profilePhoto)}"
+             th:src="@{${profilePhoto}}" alt="Current profile photo" width="160" height="200">
+        <form th:action="@{/profile/photo}" method="post" enctype="multipart/form-data">
+            <label for="profilePhoto">Choose a JPEG or PNG image (5 MB maximum)</label>
+            <input id="profilePhoto" name="profilePhoto" type="file" accept="image/jpeg,image/png" required>
+            <button type="submit">Upload photo</button>
+        </form>
+    </section>
+
+    <section aria-labelledby="change-password">
+        <h3 id="change-password">Change password</h3>
+        <form th:action="@{/profile/password}" method="post">
+            <label for="newPassword">New password</label>
+            <input id="newPassword" name="newPassword" type="password" maxlength="50"
+                   autocomplete="new-password" required>
+            <label for="confirmPassword">Confirm new password</label>
+            <input id="confirmPassword" name="confirmPassword" type="password" maxlength="50"
+                   autocomplete="new-password" required>
+            <button type="submit">Change password</button>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments/member-layout :: memberFooter}"></footer>
+</body>
+</html>

@@ -283,7 +283,7 @@ public class ForumDAO {
 	// ---------------------------- Method for DELETE Forum
 	// Posts------------------------STARTS-----------------
 
-	public void forumDelete(int forum_id, int member_id) throws ClassNotFoundException, SQLException {
+	public int forumDelete(int forum_id, int member_id) throws ClassNotFoundException, SQLException {
 		Connection con = null;
 
 		try {
@@ -295,7 +295,7 @@ public class ForumDAO {
 			PreparedStatement ps = con.prepareStatement(s);
 			ps.setInt(1, forum_id);
 			ps.setInt(2, member_id);
-			ps.executeUpdate();
+			return ps.executeUpdate();
 
 		} finally {
 			ConnectionDAO.closeConnection(con);
@@ -306,24 +306,43 @@ public class ForumDAO {
 	public void FavForum(int f_Id, int m_id) throws SQLException {
 		Connection con = null;
 
-		con = ConnectionDAO.getConnection();
+		try {
+			con = ConnectionDAO.getConnection();
+			PreparedStatement check = con.prepareStatement(
+					"select 1 from pinned_forum where f_Id=? and m_Id=?");
+			check.setInt(1, f_Id);
+			check.setInt(2, m_id);
+			if (check.executeQuery().next()) {
+				return;
+			}
 
-		PreparedStatement ps = con.prepareStatement("insert into pinned_forum(f_Id,m_Id) values(?,?)");
-		ps.setInt(1, f_Id);
-		ps.setInt(2, m_id);
-		ps.executeUpdate();
+			PreparedStatement nextId = con.prepareStatement(
+					"select coalesce(max(Pinned_Id), 0) + 1 from pinned_forum");
+			ResultSet ids = nextId.executeQuery();
+			int pinnedId = ids.next() ? ids.getInt(1) : 1;
+			PreparedStatement ps = con.prepareStatement(
+					"insert into pinned_forum(Pinned_Id,f_Id,m_Id) values(?,?,?)");
+			ps.setInt(1, pinnedId);
+			ps.setInt(2, f_Id);
+			ps.setInt(3, m_id);
+			ps.executeUpdate();
+		} finally {
+			ConnectionDAO.closeConnection(con);
+		}
 
 	}
 
 	public void remFavForum(int f_Id, int m_id) throws SQLException {
 		Connection con = null;
-
-		con = ConnectionDAO.getConnection();
-
-		PreparedStatement ps = con.prepareStatement("delete from pinned_forum where f_Id=? and m_Id=?");
-		ps.setInt(1, f_Id);
-		ps.setInt(2, m_id);
-		ps.executeUpdate();
+		try {
+			con = ConnectionDAO.getConnection();
+			PreparedStatement ps = con.prepareStatement("delete from pinned_forum where f_Id=? and m_Id=?");
+			ps.setInt(1, f_Id);
+			ps.setInt(2, m_id);
+			ps.executeUpdate();
+		} finally {
+			ConnectionDAO.closeConnection(con);
+		}
 	}
 
 	// ---------------------------- Method for DELETE Forum

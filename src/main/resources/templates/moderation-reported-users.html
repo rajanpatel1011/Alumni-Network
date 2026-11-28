@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Reported users</title></head>
+<body>
+<header th:replace="~{fragments/member-layout :: memberHeader}"></header>
+<main>
+    <h1>Reported users</h1>
+    <p th:if="${reportedUsers.isEmpty()}">No reported users.</p>
+    <article th:each="reported : ${reportedUsers}">
+        <h2 th:text="|${reported.reported_fname} ${reported.reported_lname}|">Member</h2>
+        <ul>
+            <li th:each="report : ${reported.reporterUser}"
+                th:text="|${report.reporter_fname} ${report.reporter_lname}: ${report.issu_msg}|">Report</li>
+        </ul>
+        <form th:action="@{/moderation/reported-users/{id}/warning(id=${reported.reported_Id})}" method="post">
+            <label th:for="|warning-${reported.reported_Id}|">Warning</label>
+            <textarea th:id="|warning-${reported.reported_Id}|"
+                      name="warning" maxlength="500"
+                      th:text="${reported.wrng_msg}"></textarea>
+            <button type="submit">Save warning</button>
+        </form>
+    </article>
+</main>
+<footer th:replace="~{fragments/member-layout :: memberFooter}"></footer>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Forum | Alumni Network</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/member-layout :: memberHeader}"></header>
+<main>
+    <h2>Forum</h2>
+
+    <section aria-labelledby="new-post-heading">
+        <h3 id="new-post-heading">New post</h3>
+        <form th:action="@{/forum/create}" method="post">
+            <label for="subject">Subject</label>
+            <input id="subject" name="subject" type="text" maxlength="50" required>
+
+            <label for="description">Description</label>
+            <textarea id="description" name="description" maxlength="100" required></textarea>
+
+            <label for="permissionId">Visibility</label>
+            <select id="permissionId" name="permissionId" required>
+                <option value="">Select visibility</option>
+                <option th:each="permission : ${permissions}"
+                        th:value="${permission.perm_Id}"
+                        th:text="${#strings.toUpperCase(permission.perm_Name)}">Public</option>
+            </select>
+            <button type="submit">Post</button>
+        </form>
+    </section>
+
+    <section aria-labelledby="forum-posts-heading">
+        <h3 id="forum-posts-heading">Posts</h3>
+        <p th:if="${forums.isEmpty()}">No forum posts are available.</p>
+
+        <article th:each="forum : ${forums}">
+            <header>
+                <h4 th:text="${forum.p_sub}">Subject</h4>
+                <p>
+                    <span th:text="${forum.perm_name}">Public</span>
+                    &middot;
+                    <span th:text="${#dates.format(forum.date_time, 'dd-MMM-yyyy HH:mm')}">Date</span>
+                    &middot;
+                    <a th:href="@{/StudentSERVLET(id=${forum.creator_id})}"
+                       th:text="|${forum.f_name ?: ''} ${forum.l_name ?: ''}|">Creator</a>
+                </p>
+            </header>
+
+            <p th:text="${forum.desription}">Description</p>
+
+            <form th:if="${!forum.pinned}"
+                  th:action="@{/forum/favorite}" method="post">
+                <input type="hidden" name="f_id" th:value="${forum.f_id}">
+                <button type="submit">Favorite</button>
+            </form>
+            <form th:if="${forum.pinned}"
+                  th:action="@{/forum/favorite/remove}" method="post">
+                <input type="hidden" name="f_id" th:value="${forum.f_id}">
+                <button type="submit">Remove favorite</button>
+            </form>
+            <form th:if="${forum.creator_id == currentMemberId}"
+                  th:action="@{/forum/delete}" method="post">
+                <input type="hidden" name="f_id" th:value="${forum.f_id}">
+                <button type="submit">Delete post</button>
+            </form>
+
+            <section aria-label="Comments">
+                <p th:text="|${forum.no_Of_cmt} comments|">0 comments</p>
+                <div th:if="${forum.commentList != null}"
+                     th:each="comment : ${forum.commentList}">
+                    <p>
+                        <strong th:text="|${comment.fname ?: ''} ${comment.lname ?: ''}:|">Member:</strong>
+                        <span th:text="${comment.cmt_Data}">Comment</span>
+                    </p>
+                    <form th:if="${!comment.liked}"
+                          th:action="@{/forum/comment/like}" method="post">
+                        <input type="hidden" name="c_id" th:value="${comment.c_Id}">
+                        <button type="submit" th:text="|Like (${comment.rate})|">Like</button>
+                    </form>
+                    <span th:if="${comment.liked}" th:text="|Liked (${comment.rate})|">Liked</span>
+                    <form th:if="${comment.creator_Id == currentMemberId or forum.creator_id == currentMemberId}"
+                          th:action="@{/forum/comment/delete}" method="post">
+                        <input type="hidden" name="c_id" th:value="${comment.c_Id}">
+                        <button type="submit">Delete comment</button>
+                    </form>
+                </div>
+
+                <form th:action="@{/forum/comment}" method="post">
+                    <input type="hidden" name="f_Id" th:value="${forum.f_id}">
+                    <label th:for="|comment-${forum.f_id}|">Comment</label>
+                    <textarea th:id="|comment-${forum.f_id}|"
+                              name="addcomment" maxlength="500" required></textarea>
+                    <button type="submit">Post comment</button>
+                </form>
+            </section>
+        </article>
+    </section>
+</main>
+<footer th:replace="~{fragments/member-layout :: memberFooter}"></footer>
+</body>
+</html>

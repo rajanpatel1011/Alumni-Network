@@ -14,7 +14,9 @@ import javax.mail.internet.MimeMessage;
 
 import com.alumni.admin.dao.UserAppDAO;
 import com.alumni.admin.beans.UserAppBEAN;
+import org.springframework.stereotype.Service;
 
+@Service
 public class UserAppBO {
 
 	public List<UserAppBEAN> displayApp() throws SQLException {

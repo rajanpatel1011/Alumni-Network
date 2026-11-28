@@ -321,7 +321,182 @@ public class ProfileDAO {
 		return new ArrayList<>();
 	}
 
-//------------------------------------update profile --------------------------
+	// Update only editable profile details; credentials and image paths are not request data.
+	public int updateBasicProfile(ProfileBEAN bean) throws SQLException {
+		Connection connection = null;
+		try {
+			connection = ConnectionDAO.getConnection();
+			PreparedStatement statement = connection.prepareStatement(
+					"UPDATE members SET f_name=?,m_name=?,l_name=?,email_Id=?,Mob_No=?,gender=?,add1=?,add2=?,"
+							+ "tot_exp_year=?,tot_exp_month=?,keyskills=?,hobbies=? WHERE m_Id=?");
+			statement.setString(1, bean.getFirstName());
+			statement.setString(2, bean.getMiddleName());
+			statement.setString(3, bean.getLastName());
+			statement.setString(4, bean.getEmailId());
+			statement.setString(5, bean.getMobileNumber());
+			statement.setString(6, bean.getGender());
+			statement.setString(7, bean.getAddressLineOne());
+			statement.setString(8, bean.getAddressLineSecond());
+			statement.setString(9, bean.getTotalExprianceYear());
+			statement.setString(10, bean.getTotalExprianceMonth());
+			statement.setString(11, bean.getKeySkills());
+			statement.setString(12, bean.getOtherHobbies());
+			statement.setInt(13, bean.getMemberId());
+			return statement.executeUpdate();
+		} finally {
+			ConnectionDAO.closeConnection(connection);
+		}
+	}
+
+	public int updateProfilePhoto(int memberId, String photoPath) throws SQLException {
+		Connection connection = null;
+		try {
+			connection = ConnectionDAO.getConnection();
+			PreparedStatement statement = connection.prepareStatement(
+					"UPDATE members SET profile_pic=? WHERE m_Id=?");
+			statement.setString(1, photoPath);
+			statement.setInt(2, memberId);
+			return statement.executeUpdate();
+		} finally {
+			ConnectionDAO.closeConnection(connection);
+		}
+	}
+
+	public int updateMemberPassword(int memberId, String password) throws SQLException {
+		Connection connection = null;
+		try {
+			connection = ConnectionDAO.getConnection();
+			PreparedStatement statement = connection.prepareStatement(
+					"UPDATE members SET " + "pwd" + "=? WHERE m_Id=?");
+			statement.setString(1, password);
+			statement.setInt(2, memberId);
+			return statement.executeUpdate();
+		} finally {
+			ConnectionDAO.closeConnection(connection);
+		}
+	}
+
+	public List<EducationBEAN> getAllDegrees() throws SQLException {
+		Connection connection = null;
+		try {
+			connection = ConnectionDAO.getConnection();
+			PreparedStatement statement = connection.prepareStatement(
+					"SELECT d_Id,degree_Type FROM degree_type WHERE degree_Type<>'other' "
+							+ "AND degree_Type<>'---' ORDER BY d_Id");
+			ResultSet result = statement.executeQuery();
+			List<EducationBEAN> degrees = new ArrayList<>();
+			while (result.next()) {
+				EducationBEAN degree = new EducationBEAN();
+				degree.setDegreeId(result.getInt(1));
+				degree.setDegree(result.getString(2));
+				degrees.add(degree);
+			}
+			return degrees;
+		} finally {
+			ConnectionDAO.closeConnection(connection);
+		}
+	}
+
+	public int updateEducationAndHobbies(ProfileBEAN bean, List<Integer> hobbyIds) throws SQLException {
+		Connection connection = null;
+		try {
+			connection = ConnectionDAO.getConnection();
+			connection.setAutoCommit(false);
+
+			PreparedStatement degreeType = connection.prepareStatement(
+					"SELECT degree_Type FROM degree_type WHERE d_Id=?");
+			degreeType.setInt(1, bean.getEducation().getDegreeId());
+			ResultSet degreeResult = degreeType.executeQuery();
+			if (!degreeResult.next()) {
+				connection.rollback();
+				return 0;
+			}
+
+			PreparedStatement memberDegree = connection.prepareStatement(
+					"UPDATE members SET highest_degree=? WHERE m_Id=?");
+			memberDegree.setString(1, degreeResult.getString(1));
+			memberDegree.setInt(2, bean.getMemberId());
+			memberDegree.executeUpdate();
+
+			PreparedStatement primary = connection.prepareStatement(
+					"UPDATE edu_details SET d_Id=?,college_name=? "
+							+ "WHERE m_Id=? AND d_Id<>3 LIMIT 1");
+			primary.setInt(1, bean.getEducation().getDegreeId());
+			primary.setString(2, bean.getEducation().getCollegeName());
+			primary.setInt(3, bean.getMemberId());
+			int primaryUpdated = primary.executeUpdate();
+			if (primaryUpdated == 0) {
+				PreparedStatement insertPrimary = connection.prepareStatement(
+						"INSERT INTO edu_details(m_Id,d_Id,college_name) VALUES(?,?,?)");
+				insertPrimary.setInt(1, bean.getMemberId());
+				insertPrimary.setInt(2, bean.getEducation().getDegreeId());
+				insertPrimary.setString(3, bean.getEducation().getCollegeName());
+				insertPrimary.executeUpdate();
+			}
+
+			if (bean.getOthereducation() != null) {
+				PreparedStatement other = connection.prepareStatement(
+						"UPDATE edu_details SET cource_name=?,year=?,college_name=? "
+								+ "WHERE m_Id=? AND d_Id=3 LIMIT 1");
+				other.setString(1, bean.getOthereducation().getCourse());
+				other.setString(2, bean.getOthereducation().getPassoutYear());
+				other.setString(3, bean.getOthereducation().getCollegeName());
+				other.setInt(4, bean.getMemberId());
+				int otherUpdated = other.executeUpdate();
+				if (otherUpdated == 0
+						&& (bean.getOthereducation().getCourse() != null
+								|| bean.getOthereducation().getPassoutYear() != null
+								|| bean.getOthereducation().getCollegeName() != null)) {
+					PreparedStatement insertOther = connection.prepareStatement(
+							"INSERT INTO edu_details(m_Id,d_Id,cource_name,year,college_name) "
+									+ "VALUES(?,3,?,?,?)");
+					insertOther.setInt(1, bean.getMemberId());
+					insertOther.setString(2, bean.getOthereducation().getCourse());
+					insertOther.setString(3, bean.getOthereducation().getPassoutYear());
+					insertOther.setString(4, bean.getOthereducation().getCollegeName());
+					insertOther.executeUpdate();
+				}
+			}
+
+			PreparedStatement deleteHobbies = connection.prepareStatement(
+					"DELETE FROM member_hob WHERE m_id=?");
+			deleteHobbies.setInt(1, bean.getMemberId());
+			deleteHobbies.executeUpdate();
+
+			if (hobbyIds != null) {
+				PreparedStatement validHobby = connection.prepareStatement(
+						"SELECT 1 FROM hobbies WHERE hob_id=?");
+				PreparedStatement insertHobby = connection.prepareStatement(
+						"INSERT INTO member_hob(m_id,hob_id) VALUES(?,?)");
+				for (Integer hobbyId : hobbyIds) {
+					validHobby.setInt(1, hobbyId);
+					ResultSet valid = validHobby.executeQuery();
+					if (!valid.next()) {
+						connection.rollback();
+						return 0;
+					}
+					insertHobby.setInt(1, bean.getMemberId());
+					insertHobby.setInt(2, hobbyId);
+					insertHobby.executeUpdate();
+				}
+			}
+
+			connection.commit();
+			return 1;
+		} catch (SQLException exception) {
+			if (connection != null) {
+				connection.rollback();
+			}
+			throw exception;
+		} finally {
+			if (connection != null) {
+				connection.setAutoCommit(true);
+			}
+			ConnectionDAO.closeConnection(connection);
+		}
+	}
+
+	//------------------------------------update profile --------------------------
 	public void updateprofile(ProfileBEAN bean) throws SQLException {
 
 		Connection updateconnection = null;
@@ -615,10 +790,34 @@ public class ProfileDAO {
 		Connection con = null;
 		try {
 			con = ConnectionDAO.getConnection();
-			PreparedStatement del = con.prepareStatement("DELETE FROM proff_details WHERE pr_Id=?;");
+			PreparedStatement del = con.prepareStatement(
+					"DELETE FROM proff_details WHERE pr_Id=? AND m_Id=?;");
 			del.setInt(1, bean.getProId());
+			del.setInt(2, bean.getM_Id());
 			int aff = del.executeUpdate();
 			return aff;
+		} finally {
+			ConnectionDAO.closeConnection(con);
+		}
+	}
+
+	public int updateProfileJob(JobBean bean) throws SQLException {
+		Connection con = null;
+		try {
+			con = ConnectionDAO.getConnection();
+			PreparedStatement statement = con.prepareStatement(
+					"UPDATE proff_details SET designation=?,fun_Area=?,start_month=?,start_year=?,"
+							+ "end_month=?,end_year=?,industry_name=? WHERE pr_Id=? AND m_Id=?");
+			statement.setString(1, bean.getJobType());
+			statement.setString(2, bean.getFuncationArea());
+			statement.setString(3, bean.getStartedMonth());
+			statement.setString(4, bean.getStartedYear());
+			statement.setString(5, bean.getEndedMonth());
+			statement.setString(6, bean.getEndedYear());
+			statement.setString(7, bean.getIndustryName());
+			statement.setInt(8, bean.getProId());
+			statement.setInt(9, bean.getM_Id());
+			return statement.executeUpdate();
 		} finally {
 			ConnectionDAO.closeConnection(con);
 		}

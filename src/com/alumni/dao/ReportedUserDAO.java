@@ -108,7 +108,21 @@ public class ReportedUserDAO {
 		} finally {
 			ConnectionDAO.closeConnection(con);
 		}
+	}
 
+	public void reportedUserWarn(int reportedUserId, String warning)
+			throws ClassNotFoundException, SQLException {
+		Connection con = null;
+		try {
+			con = ConnectionDAO.getConnection();
+			PreparedStatement ps = con.prepareStatement(
+					"update repoted_users set wrng_msg=? where Repoted_UId=?");
+			ps.setString(1, warning);
+			ps.setInt(2, reportedUserId);
+			ps.executeUpdate();
+		} finally {
+			ConnectionDAO.closeConnection(con);
+		}
 	}
 
 }

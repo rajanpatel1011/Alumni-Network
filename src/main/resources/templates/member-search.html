@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Find members | Alumni Network</title>
+    <link rel="stylesheet" th:href="@{/css/profile1.css}">
+</head>
+<body>
+<header th:replace="~{fragments/member-layout :: memberHeader}"></header>
+<main>
+    <h2>Find members</h2>
+    <form th:action="@{/members/search}" method="post">
+        <label for="searchText">Name</label>
+        <input id="searchText" name="st" type="search" maxlength="50" th:value="${searchText}">
+
+        <label for="searchScope">Search scope</label>
+        <select id="searchScope" name="optionseleced">
+            <option value="1" th:selected="${optionSelected == '1'}">All members</option>
+            <option value="2" th:selected="${optionSelected == '2'}">My branch and pass-out year</option>
+            <option value="3" th:selected="${optionSelected == '3'}">My pass-out year</option>
+            <option value="4" th:selected="${optionSelected == '4'}">My branch</option>
+        </select>
+        <button type="submit">Search</button>
+    </form>
+
+    <h3>Member directory</h3>
+    <form th:action="@{/members}" method="get">
+        <label for="branchId">Branch</label>
+        <select id="branchId" name="branchId">
+            <option value="">All branches</option>
+            <option th:each="branch : ${branches}"
+                    th:value="${branch.key}"
+                    th:text="${branch.value}"
+                    th:selected="${branchId != null and branchId == branch.key}">Branch</option>
+        </select>
+
+        <label for="passoutYearId">Pass-out year</label>
+        <select id="passoutYearId" name="passoutYearId">
+            <option value="">All years</option>
+            <option th:each="year : ${passoutYears}"
+                    th:value="${year.key}"
+                    th:text="${year.value}"
+                    th:selected="${passoutYearId != null and passoutYearId == year.key}">Year</option>
+        </select>
+        <button type="submit">Filter directory</button>
+    </form>
+
+    <section aria-label="Search results">
+        <p th:if="${searched and members.isEmpty()}">No members found.</p>
+        <article th:each="member : ${members}">
+            <img th:if="${member.picUrl != null and !#strings.isEmpty(member.picUrl)}"
+                 th:src="@{${member.picUrl}}" alt="" width="150" height="100">
+            <h3>
+                <a th:href="@{/StudentSERVLET(id=${member.mId})}"
+                   th:text="|${member.fname} ${member.lname}|">Member name</a>
+            </h3>
+            <p th:text="${member.branch}">Branch</p>
+            <p th:text="${member.year}">Year</p>
+        </article>
+    </section>
+</main>
+<footer th:replace="~{fragments/member-layout :: memberFooter}"></footer>
+</body>
+</html>

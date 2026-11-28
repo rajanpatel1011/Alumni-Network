@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Document request | Alumni Network</title>
+</head>
+<body>
+<header th:replace="~{fragments/member-layout :: memberHeader}"></header>
+<main>
+    <h2>Document request</h2>
+    <p role="status" th:if="${notice != null}" th:text="${notice}"></p>
+    <form th:action="@{/document-request}" method="post">
+        <label for="subject">Subject</label>
+        <input id="subject" name="subject" type="text" maxlength="50" required>
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description" maxlength="500" required></textarea>
+        <button type="submit">Send request</button>
+    </form>
+</main>
+<footer th:replace="~{fragments/member-layout :: memberFooter}"></footer>
+</body>
+</html>
