@@ -19,6 +19,15 @@ public class EmailDeliveryService {
 	}
 
 	public void sendVerificationCode(String recipient, String code) throws MailException {
+		send(recipient, "Alumni Network",
+				"Your Alumni Network email verification code is: " + code);
+	}
+
+	public void sendSupportReply(String recipient, String reply) throws MailException {
+		send(recipient, "Alumni Network Support Reply", reply);
+	}
+
+	private void send(String recipient, String subject, String text) throws MailException {
 		if (fromAddress.isBlank()) {
 			throw new MailSendException("Configure EMAIL_FROM or SPRING_MAIL_USERNAME before sending email.");
 		}
@@ -26,8 +35,8 @@ public class EmailDeliveryService {
 		SimpleMailMessage message = new SimpleMailMessage();
 		message.setFrom(fromAddress);
 		message.setTo(recipient);
-		message.setSubject("Alumni Network");
-		message.setText("Your Alumni Network email verification code is: " + code);
+		message.setSubject(subject);
+		message.setText(text);
 		mailSender.send(message);
 	}
 }

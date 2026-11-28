@@ -35,4 +35,19 @@ class EmailDeliveryServiceTests {
 		assertThrows(MailSendException.class, () -> service.sendVerificationCode("student@example.com", "A1B2C3"));
 		verify(mailSender, org.mockito.Mockito.never()).send(any(SimpleMailMessage.class));
 	}
+
+	@Test
+	void sendsSupportReplyUsingConfiguredSenderAddress() {
+		JavaMailSender mailSender = mock(JavaMailSender.class);
+		EmailDeliveryService service = new EmailDeliveryService(mailSender, "alumni@example.com");
+
+		service.sendSupportReply("member@example.com", "Thanks for contacting us.");
+
+		var message = org.mockito.ArgumentCaptor.forClass(SimpleMailMessage.class);
+		verify(mailSender).send(message.capture());
+		assertEquals("alumni@example.com", message.getValue().getFrom());
+		assertEquals("member@example.com", message.getValue().getTo()[0]);
+		assertEquals("Alumni Network Support Reply", message.getValue().getSubject());
+		assertEquals("Thanks for contacting us.", message.getValue().getText());
+	}
 }

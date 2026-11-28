@@ -113,8 +113,8 @@ The initial Spring Boot foundation and public/authentication work is the first r
 - [x] Migrate branch and pass-out-year management with authenticated admin CRUD, duplicate checks, and Thymeleaf pages.
 - [x] Migrate user applications and initial user/moderator queues with protected admin routes and Thymeleaf views.
 - [x] Migrate news and event creation, display, deletion, and visibility controls with admin-only MVC routes, Thymeleaf views, event poster storage, and legacy route compatibility.
-- [ ] Migrate help/support display, deletion, and replies.
-- [ ] Apply and test authorization rules for every privileged action.
+- [x] Migrate help/support display, deletion, and replies with administrator authorization and configurable Spring Mail delivery.
+- [ ] Apply and test authorization rules for every privileged action (all migrated actions are individually protected; continue coverage as additional workflows migrate).
 - [ ] Replace admin JSP header/sidebar includes with Thymeleaf fragments.
 
 ### Phase 4 — Cutover and legacy retirement
@@ -270,3 +270,4 @@ The entries below are legacy `@WebServlet` mappings, grouped by source package. 
 | 2026-11-28 | Migrated administrator branch and pass-out-year listing, add, duplicate validation, and delete operations. |
 | 2026-11-28 | Migrated admin user-application status/deletion, initial-user creation, and initial-moderator promotion queues with session authorization and legacy aliases. |
 | 2026-11-28 | Migrated admin news and event listing, creation, deletion, and visibility controls with protected legacy-compatible MVC routes, safe poster storage, and a local restore patch for the historical event schema. |
+| 2026-11-28 | Migrated help/support queue display, deletion, and email replies with admin-only legacy-compatible routes; replies use the request email from storage and are only removed after successful delivery. |

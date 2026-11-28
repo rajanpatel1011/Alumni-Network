@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Help and support | Alumni Network</title>
+</head>
+<body>
+<header th:replace="~{fragments/admin-layout :: adminHeader}"></header>
+<main>
+    <h2>Help/support requests</h2>
+    <p th:if="${param.notice != null}" th:text="|Request ${param.notice[0]}|">Request updated</p>
+    <p th:if="${requests.isEmpty()}">No support requests.</p>
+    <table th:if="${!requests.isEmpty()}">
+        <thead>
+        <tr><th>#</th><th>Email</th><th>Message</th><th>Reply</th><th>Delete</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="request,iter : ${requests}">
+            <td th:text="${iter.count}">1</td>
+            <td th:text="${request.email_id}">member@example.com</td>
+            <td th:text="${request.message}">Message</td>
+            <td>
+                <form th:action="@{/admin/help-support/{id}/reply(id=${request.h_id})}" method="post">
+                    <label th:for="|reply-${request.h_id}|">Reply</label>
+                    <textarea th:id="|reply-${request.h_id}|" name="reply" maxlength="5000" required></textarea>
+                    <button type="submit">Send reply</button>
+                </form>
+            </td>
+            <td>
+                <form th:action="@{/admin/help-support/{id}/delete(id=${request.h_id})}" method="post">
+                    <button type="submit">Delete request</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
