@@ -2,14 +2,6 @@ package com.alumni.bo;
 
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Properties;
-import javax.mail.Message;
-import javax.mail.MessagingException;
-import javax.mail.PasswordAuthentication;
-import javax.mail.Session;
-import javax.mail.Transport;
-import javax.mail.internet.InternetAddress;
-import javax.mail.internet.MimeMessage;
 
 import com.alumni.beans.UserRequestBean;
 import com.alumni.dao.UsersRequestDAO;
@@ -52,41 +44,6 @@ public class UserRequestBO {
 		}
 		bean.setPassword(new String(result));
 		return bean;
-	}
-
-	public String Email(UserRequestBean bean) {
-
-		final String Username = "alumninw@gmail.com";
-		final String Password = "cgpit123";
-		Properties props = new Properties();
-		props.put("mail.smtp.auth", "true");
-		props.put("mail.smtp.starttls.enable", "true");
-		props.put("mail.smtp.host", "smtp.gmail.com");
-		props.put("mail.smtp.port", "587");
-		Session session = Session.getInstance(props, new javax.mail.Authenticator() {
-			protected PasswordAuthentication getPasswordAuthentication() {
-				return new PasswordAuthentication(Username, Password);
-			}
-		});
-		try {
-
-			Message message = new MimeMessage(session);
-			message.setFrom(new InternetAddress("alumninw@gmail.com"));
-			message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(bean.getEmail_id()));
-			message.setSubject("Alumni Network");
-			message.setText("Dear User Your Account is verified successfully!!" + "\n UserID:" + bean.getEmail_id()
-					+ "\nPassword:" + bean.getPassword());
-			Transport.send(message);
-
-			return "message Sent successfully!";
-
-		}
-
-		catch (MessagingException e) {
-			throw new RuntimeException(e);
-
-		}
-
 	}
 
 	public void AcceptedUsers(UserRequestBean bean) {

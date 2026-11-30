@@ -1,6 +1,6 @@
 # Alumni Network
 
-Alumni Network is being migrated from a Java Servlet/JSP application to Spring Boot 4 and Thymeleaf. The public, member/community, moderator, and administrator workflows have migrated; Phase 4 is validating legacy URL compatibility, deployment behavior, and final source retirement. See the migration tracker for current cutover status.
+Alumni Network has been migrated from a Java Servlet/JSP application to Spring Boot 4 and Thymeleaf. All public, member/community, moderator, and administrator workflows run on Spring MVC and Thymeleaf; legacy servlet classes, JSP files, `web.xml`, and `WEB-INF` have been retired from the repository.
 
 ## Requirements
 
@@ -51,4 +51,6 @@ The packaged application can be built with `mvn package` and started with `java 
 
 ## Migration status
 
-The legacy source is still under `src/com/alumni` and `WebContent`. Existing business objects and JDBC DAOs remain in use. Legacy servlet classes and JSP files are retained as migration references but are excluded from the Spring Boot runtime; the current Thymeleaf views are under `src/main/resources/templates`, and the existing static assets are packaged from `WebContent`. The restore migrations add the email verification fields expected by registration and the event visibility flag expected by event administration, both missing from the historical SQL dump. These are local compatibility patches; apply the equivalent event visibility schema migration in production before enabling the event visibility controls there.
+The migration from Servlet/JSP to Spring Boot 4 and Thymeleaf is complete. All member, moderator, and admin workflows are served by Spring MVC controllers and Thymeleaf templates. Legacy servlet classes, JSP files, `WEB-INF`, `web.xml`, and `META-INF` have been removed from the repository. Business objects and JDBC DAOs remain unchanged from the original application. The current Thymeleaf views are under `src/main/resources/templates`; static assets continue to be packaged from `WebContent`.
+
+The restore migrations add the email verification fields expected by registration and the event visibility flag expected by event administration, both missing from the historical SQL dump. These are local compatibility patches; apply the equivalent event visibility schema migration in production before enabling the event visibility controls there.

@@ -9,10 +9,12 @@ import com.alumni.beans.UserRequestBean;
 import com.alumni.bo.ModerratorRequestBO;
 import com.alumni.bo.ReportedUserBO;
 import com.alumni.bo.UserRequestBO;
+import com.alumni.service.EmailDeliveryService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.mail.MailException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,15 +35,18 @@ public class ModerationController {
     private final UserRequestBO userRequestBO;
     private final ModerratorRequestBO moderatorRequestBO;
     private final ReportedUserBO reportedUserBO;
+    private final EmailDeliveryService emailDeliveryService;
 
     public ModerationController(UserAppBO documentRequestBO,
                                 UserRequestBO userRequestBO,
                                 ModerratorRequestBO moderatorRequestBO,
-                                ReportedUserBO reportedUserBO) {
+                                ReportedUserBO reportedUserBO,
+                                EmailDeliveryService emailDeliveryService) {
         this.documentRequestBO = documentRequestBO;
         this.userRequestBO = userRequestBO;
         this.moderatorRequestBO = moderatorRequestBO;
         this.reportedUserBO = reportedUserBO;
+        this.emailDeliveryService = emailDeliveryService;
     }
 
     @GetMapping({"/moderation/document-requests", "/admin/userApp.jsp"})
@@ -168,7 +173,14 @@ public class ModerationController {
         if (decision.equalsIgnoreCase("accept")) {
             char[] passwordCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".toCharArray();
             request = userRequestBO.RandomPassword(passwordCharacters, 5, request);
-            userRequestBO.Email(request);
+            try {
+                emailDeliveryService.sendUserRequestApproval(
+                        request.getEmail_id(), request.getEmail_id(), request.getPassword());
+            } catch (MailException e) {
+                logger.error("User-request approval email could not be sent to {}", request.getEmail_id(), e);
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                        "Approval email could not be sent; request was not accepted.");
+            }
             userRequestBO.AcceptedUsers(request);
         } else {
             userRequestBO.RejectedUsers(request);

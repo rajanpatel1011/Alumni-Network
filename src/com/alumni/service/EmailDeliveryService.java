@@ -27,6 +27,23 @@ public class EmailDeliveryService {
 		send(recipient, "Alumni Network Support Reply", reply);
 	}
 
+	public void sendUserRequestApproval(String recipient, String userId, String password) throws MailException {
+		send(recipient, "Alumni Network",
+				"Dear User, your account has been verified successfully!"
+						+ "\nUser ID: " + userId
+						+ "\nPassword: " + password);
+	}
+
+	public void sendDocumentRequestReady(String recipient) throws MailException {
+		send(recipient, "Alumni Network",
+				"Your document is ready. Kindly collect it from administration.");
+	}
+
+	public void sendDocumentRequestReceived(String recipient) throws MailException {
+		send(recipient, "Alumni Network",
+				"Your document request has been received. We will reply as soon as your document gets ready.");
+	}
+
 	private void send(String recipient, String subject, String text) throws MailException {
 		if (fromAddress.isBlank()) {
 			throw new MailSendException("Configure EMAIL_FROM or SPRING_MAIL_USERNAME before sending email.");

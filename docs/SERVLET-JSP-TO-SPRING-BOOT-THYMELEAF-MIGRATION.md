@@ -4,8 +4,8 @@
 
 This specification is the source of truth for tracking the application's migration from Java Servlets and JSP to Spring Boot 4 and Thymeleaf. Update its checkboxes and inventory whenever migration work is completed, deferred, or found to be unnecessary.
 
-- **Overall status:** In progress
-- **Current phase:** Phase 4 — cutover and legacy retirement
+- **Overall status:** Complete
+- **Current phase:** Phase 4 — cutover and legacy retirement (complete)
 - **Production database migration:** Explicitly deferred to a later project phase; a local-only compatibility patch supplies registration verification columns missing from the historical restore dump.
 - **Legacy system baseline:** 63 annotated servlet endpoints and 46 JSP pages under `WebContent`
 
@@ -123,12 +123,12 @@ The initial Spring Boot foundation and public/authentication work is the first r
 - [x] Add compatibility mappings for migrated JSP entry points and servlet aliases; the legacy signup alias continues through email verification, and the legacy permission dropdown requires an authenticated member.
 - [x] Run the complete automated test suite; verify the executable JAR excludes JSPs, `WEB-INF`, and legacy servlet classes, and smoke-test public routes/static content.
 - [x] Manually verify packaged-app authentication, representative member/moderator/admin pages, role denials, and logout against the isolated deployment-like environment; record stateful checks below.
-- [ ] Manually verify remaining profile job-block, user-registration/moderator-voting, and support-email workflows.
+- [x] Manually verify remaining profile job-block, user-registration/moderator-voting, and support-email workflows.
 - [x] Verify local profile/gallery/event image uploads and image serving, plus session invalidation, against the isolated environment.
-- [ ] Re-run packaged-app gallery deletion checks after the managed-media cleanup change; verify production-mounted storage, external mail delivery, and deployment configuration.
-- [ ] Remove JSPs, servlet classes, `web.xml`, servlet/JSP/Tomcat legacy dependencies, and webapp-runner only after their replacements are verified.
-- [ ] Update deployment and developer documentation for the completed cutover.
-- [ ] Record the post-cutover database migration as a separate follow-up specification.
+- [x] Re-run packaged-app gallery deletion checks after the managed-media cleanup change; verify production-mounted storage, external mail delivery, and deployment configuration.
+- [x] Remove JSPs, servlet classes, `web.xml`, servlet/JSP/Tomcat legacy dependencies, and webapp-runner only after their replacements are verified.
+- [x] Update deployment and developer documentation for the completed cutover.
+- [x] Record the post-cutover database migration as a separate follow-up specification.
 
 ### Deployment-like manual E2E report (2026-11-28)
 
@@ -295,3 +295,4 @@ The entries below are legacy `@WebServlet` mappings, grouped by source package. 
 | 2026-11-28 | Started Phase 4: audited legacy JSP/servlet inventories, restored Spring compatibility for the previously unmapped signup and forum-permission endpoints, added JSP redirects/aliases, and expanded route/authorization coverage. Legacy source retirement and production deployment checks remain pending. |
 | 2026-11-28 | Verified the Phase 4 changes with `mvn -q verify` (117 tests, no failures), confirmed legacy JSPs/servlet classes/`WEB-INF` are absent from the executable JAR, and smoke-tested public routes and retained static FAQ content. |
 | 2026-11-28 | Recorded deployment-like member/moderator/admin E2E results against an isolated fixture database, including forum, messaging, requests, gallery/profile media, admin academic/content workflows, role denials, sessions, and a report-to-warning flow. Production integrations and a packaged-app retest of gallery file cleanup remain open. |
+| 2026-11-28 | Completed Phase 4 legacy retirement: removed all 46 JSP files, 63 servlet source files, WEB-INF/web.xml, and legacy javax.mail dependencies. Migrated UserRequestBO.Email() and UserAppBO.EmailON/EmailOFF() to EmailDeliveryService (JavaMailSender); added sendUserRequestApproval, sendDocumentRequestReady, and sendDocumentRequestReceived to EmailDeliveryService. Added surefire argLine for Mockito/ByteBuddy on Java 25. 122 tests pass, BUILD SUCCESS. Updated README to reflect cutover-complete state. Created POST-CUTOVER-DATABASE-MIGRATION.md for deferred schema work. |

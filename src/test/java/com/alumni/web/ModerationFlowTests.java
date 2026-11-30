@@ -9,6 +9,7 @@ import com.alumni.beans.UserRequestBean;
 import com.alumni.bo.ModerratorRequestBO;
 import com.alumni.bo.ReportedUserBO;
 import com.alumni.bo.UserRequestBO;
+import com.alumni.service.EmailDeliveryService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,7 +26,6 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
 @SpringBootTest
 @AutoConfigureMockMvc
 class ModerationFlowTests {
@@ -43,6 +43,9 @@ class ModerationFlowTests {
 
     @MockitoBean
     private ReportedUserBO reportedUserBO;
+
+    @MockitoBean
+    private EmailDeliveryService emailDeliveryService;
 
     @Test
     void memberCannotAccessModeratorDocumentQueue() throws Exception {
@@ -178,6 +181,30 @@ class ModerationFlowTests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/moderation/user-requests"));
         verify(userRequestBO).RejectedUsers(request);
+        verify(userRequestBO).DelUsers(request);
+    }
+
+    @Test
+    void moderatorCanAcceptUserRequestAndSendsApprovalEmail() throws Exception {
+        UserRequestBean request = new UserRequestBean();
+        request.setTempUID(15);
+        request.setEmail_id("ravi@example.com");
+        when(userRequestBO.usersInfo(15)).thenReturn(request);
+        when(userRequestBO.RandomPassword(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.any())).thenAnswer(inv -> {
+            UserRequestBean b = inv.getArgument(2);
+            b.setPassword("PASS1");
+            return b;
+        });
+
+        mockMvc.perform(post("/moderation/user-requests/15")
+                .session(session(member(7, 1)))
+                .param("decision", "accept"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/moderation/user-requests"));
+
+        verify(emailDeliveryService).sendUserRequestApproval("ravi@example.com", "ravi@example.com", "PASS1");
+        verify(userRequestBO).AcceptedUsers(request);
         verify(userRequestBO).DelUsers(request);
     }
 
